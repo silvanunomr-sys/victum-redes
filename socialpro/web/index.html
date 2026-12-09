@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SocialPro</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#12151a;--bg2:#1a1e25;--bg3:#232831;--line:#2c323c;--tx:#f2f4f5;--tx2:#9aa3ad;--cu:#c97a3d;--ok:#4caf7a;--err:#e0604f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:16px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(18,21,26,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line)}
+header img{width:30px}header b{font-weight:800;letter-spacing:2px}header span{color:var(--tx2);font-size:13px;margin-left:auto}
+main{padding:16px 16px 30px;max-width:640px;margin:0 auto}
+h2{font-size:22px;font-weight:800;margin:6px 0 14px}
+h3{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--tx2);text-transform:uppercase;letter-spacing:1px}
+label{display:block;font-size:13px;color:var(--tx2);margin:14px 0 6px;font-weight:600}
+input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{outline:2px solid var(--cu);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;background:var(--bg3);color:var(--tx);margin-top:10px;cursor:pointer}
+.btn.cu{background:var(--cu);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line)}.btn.red{background:transparent;color:var(--err);border:1px solid #4a2a27}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.post{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.post img,.post .noimg{width:72px;height:90px;border-radius:10px;object-fit:cover;background:var(--bg3);flex:none}
+.post .meta{font-size:13px;color:var(--tx2);margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.b-agendado{background:#3a2a1c;color:var(--cu)}.b-publicado{background:#1d3527;color:var(--ok)}.b-erro{background:#3d211e;color:var(--err)}.b-rascunho{background:var(--bg3);color:var(--tx2)}.b-a_publicar{background:#1d2a3d;color:#7fb0ff}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,21,26,.96);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--tx2);font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px}
+nav button.on{color:var(--cu)}nav svg{width:24px;height:24px}
+nav .plus{background:var(--cu);color:#fff;border-radius:14px;margin:0 6px;flex:.9}
+.tipos{display:grid;gap:12px}
+.tipo{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.tipo b{display:block;font-size:17px;margin-bottom:4px}.tipo span{color:var(--tx2);font-size:14px;line-height:1.4}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.th{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--bg3)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .ctl{position:absolute;bottom:4px;left:4px;right:4px;display:flex;justify-content:space-between}
+.th .ctl button{background:rgba(0,0,0,.65);border:0;color:#fff;border-radius:8px;width:26px;height:30px;font-size:14px;padding:0}
+.th .n{position:absolute;top:4px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.th .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);font-size:12px}
+.add{aspect-ratio:4/5;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--tx2);font-size:13px;gap:4px;cursor:pointer}
+.add b{font-size:28px;color:var(--cu)}
+.chk{display:flex;gap:10px}.chk label{flex:1;margin:0;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--cu)}
+.slide{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg2)}
+.slide canvas{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.slide .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--tx2);font-weight:700;margin-bottom:8px}
+.slide .hd button{background:none;border:0;color:var(--tx2);font-size:14px;padding:4px 8px}
+.slide input,.slide textarea{margin-bottom:8px;font-size:15px;padding:10px 12px}.slide textarea{min-height:70px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:#2b313b;border-left:4px solid var(--cu);padding:14px;border-radius:12px;z-index:20;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:600px;margin:0 auto}
+.toast.err{border-color:var(--err)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-weight:600;padding:30px;text-align:center}
+.spin{width:38px;height:38px;border:4px solid #444;border-top-color:var(--cu);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.hint{font-size:13px;color:var(--tx2);line-height:1.5;margin-top:6px}
+.hint a{color:var(--cu)}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
+.gallery img{width:78%;flex:none;border-radius:12px;scroll-snap-align:center}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stat:last-child{border:0}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--err);font-weight:700}
+.login{max-width:380px;margin:12vh auto 0;padding:24px;text-align:center}
+.login img{width:84px;margin-bottom:14px}
+.tabs2{display:flex;gap:6px;margin-bottom:14px}.tabs2 button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--tx2);border-radius:10px;padding:10px;font:inherit;font-weight:600;font-size:14px}
+.tabs2 button.on{border-color:var(--cu);color:var(--cu)}
+.empty{text-align:center;color:var(--tx2);padding:40px 10px;line-height:1.6}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:20px;padding:9px 13px;font:inherit;font-size:14px}
+.empbtn{background:none;border:0;color:var(--tx);text-align:left;font:inherit;display:flex;flex-direction:column;min-width:0;padding:0}
+.empbtn b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55vw}.empbtn small{color:var(--tx2);font-size:11px}
+header img{width:30px;height:30px;object-fit:contain}
+.cred{margin-left:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:6px 11px;font-size:13px;color:var(--tx2);cursor:pointer}.cred b{color:var(--cu)}
+.marca-app{font-size:46px;margin-bottom:8px}
+.logoBox{width:84px;height:84px;border-radius:14px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--tx2);overflow:hidden;background:var(--bg2)}
+.logoBox img{width:100%;height:100%;object-fit:contain}
+input[type=color]{height:48px;padding:4px}
+.fbtn{background:#1877f2!important}
+.plano.atual{border-color:var(--cu)}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+details summary{font-weight:700;cursor:pointer}
+details ol{padding-left:20px;margin-top:10px;font-size:14px;line-height:1.6;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL = "https://dpwczgirqlrqttrhwutt.supabase.co";
+const SB_KEY = "sb_publishable_hatJiF00dFKvDJtARG7oMQ_Gp44eWng";
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const APP_NOME = "SocialPro"; // nome provisório
+let LOGO = new Image();
+let view = "agenda", draft = null, posts = [], filtro = "proximas";
+let EMP = null, EMPRESAS = [], CONTAS = [], PAPEL = "dono";
+
+/* ---------- Marca da empresa (cores, logótipo, textos dos desenhos) ---------- */
+const B = { fundo: "#12151a", cor: "#c97a3d", tx: "#f2f4f5", tx2: "#c9d0d6", tx3: "#9aa3ad", cinza: "#3a3f48", curto: "", site: "", local: "", lema: "", rodape: "", fa: (a) => `rgba(18,21,26,${a})` };
+function hexRgb(h) { const m = String(h || "").replace("#", "").match(/^([0-9a-f]{6})$/i); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function aplicarMarca() {
+  const e = EMP || {};
+  const f = hexRgb(e.cor_fundo) || [18, 21, 26], c = hexRgb(e.cor_destaque) ? e.cor_destaque : "#c97a3d";
+  const lum = (0.299 * f[0] + 0.587 * f[1] + 0.114 * f[2]) / 255, claro = lum > 0.55;
+  Object.assign(B, {
+    fundo: `rgb(${f.join(",")})`, cor: c, fa: (a) => `rgba(${f.join(",")},${a})`,
+    tx: claro ? "#15181d" : "#f2f4f5", tx2: claro ? "#3b424c" : "#c9d0d6", tx3: claro ? "#5d6670" : "#9aa3ad", cinza: claro ? "#5d6670" : "#3a3f48",
+    curto: String(e.nome || "").split(/\s+/)[0].toUpperCase().slice(0, 14),
+    site: (() => { try { return e.site ? new URL(/^https?:/.test(e.site) ? e.site : "https://" + e.site).hostname.replace(/^www\./, "") : ""; } catch { return e.site || ""; } })(),
+    local: e.localidade || "", lema: e.lema || "",
+  });
+  B.rodape = [String(e.servicos || "").split(",")[0].trim(), e.localidade].filter(Boolean).join(" · ").slice(0, 60);
+  LOGO = new Image(); LOGO.crossOrigin = "anonymous";
+  if (e.logo_url) LOGO.src = e.logo_url;
+  fontsOk = null;
+}
+
+function toast(msg, err) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), err ? 7000 : 3500);
+}
+function busy(msg) {
+  const o = document.createElement("div"); o.className = "overlay"; o.innerHTML = `<div class="spin"></div><div>${esc(msg)}</div>`;
+  document.body.appendChild(o); return { set: (m) => (o.lastChild.textContent = m), done: () => o.remove() };
+}
+async function fn(name, body = {}) {
+  if (EMP && !body.empresa_id) body.empresa_id = EMP.id;
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.erro || m; } catch (_) {}
+    throw new Error(m);
+  }
+  if (data && data.erro) throw new Error(data.erro);
+  if (data && typeof data.creditos === "number" && EMP) { EMP.creditos = data.creditos; const c = $("#cred"); if (c) c.textContent = EMP.creditos; }
+  return data;
+}
+const fmt = (d) => d ? new Date(d).toLocaleString("pt-PT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "sem data";
+const ESTADO = { rascunho: "Rascunho", agendado: "Agendado", a_publicar: "A publicar", publicado: "Publicado", erro: "Erro" };
+function localDT(d) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); }
+function amanha() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 30, 0, 0); return d; }
+
+/* ---------- Ícones ---------- */
+const I = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>',
+  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+};
+
+function shell(inner) {
+  const logo = EMP?.logo_url ? `<img src="${esc(EMP.logo_url)}" alt="" onerror="this.style.display='none'">` : "";
+  app.innerHTML = `<header>${logo}<button class="empbtn" id="empbtn"><b>${esc(EMP?.nome || APP_NOME)}</b><small>${EMPRESAS.length > 1 ? "trocar ▾" : APP_NOME}</small></button>
+  <span class="cred" title="Créditos de IA">✨ <b id="cred">${EMP?.creditos ?? ""}</b></span></header><main>${inner}</main>
+  <nav><button data-v="agenda" class="${view === "agenda" ? "on" : ""}">${I.cal}Agenda</button>
+  <button data-v="nova" class="plus">${I.plus}Nova</button>
+  <button data-v="definicoes" class="${view === "definicoes" ? "on" : ""}">${I.cog}Definições</button></nav>`;
+  app.querySelectorAll("nav button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
+  $("#empbtn").onclick = escolherEmpresa;
+  $(".cred").onclick = () => go("definicoes", "plano");
+}
+function go(v, arg) {
+  view = v; window.scrollTo(0, 0);
+  if (!EMP) return renderOnboarding();
+  if (v === "agenda") return renderAgenda();
+  if (v === "nova") { draft = null; return renderNova(); }
+  if (v === "definicoes") return renderDefinicoes(arg);
+  if (v === "post") return renderPost(arg);
+}
+
+/* ---------- Entrar / criar conta ---------- */
+function renderLogin(modo = "entrar") {
+  const criar = modo === "criar";
+  app.innerHTML = `<div class="login"><div class="marca-app">✨</div><h2>${APP_NOME}</h2>
+  <p class="hint">As redes sociais da tua empresa, com IA. Fotos, vídeos e textos prontos a publicar no Facebook e no Instagram.</p>
+  <div class="tabs2" style="margin-top:18px"><button data-m="entrar" class="${criar ? "" : "on"}">Entrar</button><button data-m="criar" class="${criar ? "on" : ""}">Criar conta</button></div>
+  <label>Email</label><input id="em" type="email" autocomplete="username">
+  <label>Palavra-passe</label><input id="pw" type="password" autocomplete="${criar ? "new-password" : "current-password"}" placeholder="${criar ? "mínimo 8 caracteres" : ""}">
+  <button class="btn cu" id="go">${criar ? "Criar conta grátis" : "Entrar"}</button>
+  ${criar ? `<p class="hint">Ao criar conta aceitas os <a href="termos.html" target="_blank">Termos</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</p>` : `<button class="btn ghost" id="rec">Esqueci a palavra-passe</button>`}
+  <p class="hint" style="margin-top:26px"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="eliminar-dados.html">Eliminar dados</a></p></div>`;
+  app.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => renderLogin(b.dataset.m)));
+  $("#go").onclick = async () => {
+    const email = $("#em").value.trim(), password = $("#pw").value;
+    if (criar) {
+      if (password.length < 8) return toast("A palavra-passe precisa de pelo menos 8 caracteres.", 1);
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
+      if (error) return toast(error.message, 1);
+      if (!data.session) { app.querySelector(".login").innerHTML = `<div class="marca-app">📧</div><h2>Confirma o teu email</h2><p class="hint">Enviámos um link para <b>${esc(email)}</b>. Abre-o para ativar a conta.</p><button class="btn" onclick="renderLogin()">Voltar</button>`; return; }
+      return arrancar();
+    }
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return toast("Não foi possível entrar: " + (error.message === "Invalid login credentials" ? "email ou palavra-passe errados." : error.message), 1);
+    arrancar();
+  };
+  $("#pw").onkeydown = (e) => e.key === "Enter" && $("#go").click();
+  if ($("#rec")) $("#rec").onclick = async () => {
+    const email = $("#em").value.trim(); if (!email) return toast("Escreve o teu email primeiro.", 1);
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
+    toast(error ? "Erro: " + error.message : "Enviei um email para definires nova palavra-passe.", !!error);
+  };
+}
+
+/* ---------- Empresas ---------- */
+async function carregarEmpresas() {
+  const { data, error } = await sb.from("sp_membros").select("papel, sp_empresas(*)");
+  if (error) throw error;
+  EMPRESAS = (data || []).map((m) => ({ ...m.sp_empresas, _papel: m.papel })).sort((a, b) => a.nome.localeCompare(b.nome));
+  const guardada = localStorage.getItem("sp_empresa");
+  usarEmpresa(EMPRESAS.find((e) => e.id === guardada) || EMPRESAS[0] || null);
+}
+function usarEmpresa(e) {
+  EMP = e; PAPEL = e?._papel || "dono";
+  if (e) { try { localStorage.setItem("sp_empresa", e.id); } catch (_) {} }
+  aplicarMarca(); CONTAS = [];
+  if (e) sb.from("sp_contas").select("rede,nome,foto_url,externo_id").eq("empresa_id", e.id).then(({ data }) => (CONTAS = data || []));
+}
+function escolherEmpresa() {
+  const m = modal(`<h2>Empresas</h2>${EMPRESAS.map((e) => `<button class="tipo" data-e="${e.id}" style="width:100%;margin-bottom:8px">
+    <b>${esc(e.nome)} ${e.id === EMP?.id ? "✓" : ""}</b><span>${esc(e.site || "")} · ${e._papel === "dono" ? "dono" : "editor"}</span></button>`).join("")}
+    <button class="btn" id="nova">+ Criar outra empresa</button><button class="btn ghost" id="mX">Fechar</button>`);
+  m.el.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => { usarEmpresa(EMPRESAS.find((e) => e.id === b.dataset.e)); m.close(); go("agenda"); }));
+  $("#nova").onclick = () => { m.close(); EMP = null; renderOnboarding(); };
+  $("#mX").onclick = m.close;
+}
+
+/* ---------- Primeira vez: criar empresa (3 passos) ---------- */
+function renderOnboarding() {
+  app.innerHTML = `<div class="login" style="text-align:left;max-width:460px"><div class="marca-app">🏁</div>
+  <h2>Vamos configurar a tua empresa</h2><p class="hint">Passo 1 de 3 · Demora 2 minutos.</p>
+  <label>Nome da empresa</label><input id="nome" placeholder="Ex.: Serralharia Silva">
+  <label>Site (opcional, mas ajuda muito a IA)</label><input id="site" inputmode="url" placeholder="ex.: www.empresa.pt">
+  <button class="btn cu" id="go">Continuar</button>
+  ${EMPRESAS.length ? `<button class="btn ghost" id="voltar">Voltar</button>` : `<button class="btn ghost" id="sair" style="color:var(--tx2)">Sair</button>`}</div>`;
+  if ($("#voltar")) $("#voltar").onclick = () => { usarEmpresa(EMPRESAS[0]); go("agenda"); };
+  if ($("#sair")) $("#sair").onclick = async () => { await sb.auth.signOut(); renderLogin(); };
+  $("#go").onclick = async () => {
+    const nome = $("#nome").value.trim(), site = $("#site").value.trim();
+    if (!nome) return toast("Escreve o nome da empresa.", 1);
+    const b = busy("A criar a empresa…");
+    try {
+      const { data: id, error } = await sb.rpc("sp_criar_empresa", { p_nome: nome, p_site: site || null });
+      if (error) throw error;
+      await carregarEmpresas(); usarEmpresa(EMPRESAS.find((e) => e.id === id));
+      if (site) {
+        b.set("A IA está a ler o teu site para conhecer a empresa…");
+        try { await preencherDoSite(site); } catch (e) { toast("Não consegui ler o site: " + e.message, 1); }
+      }
+      b.done(); renderMarca(true);
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+}
+async function preencherDoSite(site) {
+  const r = await fn("sp-ia", { acao: "marca", site });
+  const upd = {};
+  for (const k of ["descricao", "servicos", "publico", "localidade", "lema", "hashtags", "tom", "logo_url"]) if (r[k]) upd[k] = r[k];
+  if (/^#[0-9a-f]{6}$/i.test(r.cor_destaque || "")) upd.cor_destaque = r.cor_destaque;
+  if (Object.keys(upd).length) await guardarEmpresa(upd);
+}
+async function guardarEmpresa(upd) {
+  const { error } = await sb.from("sp_empresas").update(upd).eq("id", EMP.id);
+  if (error) throw error;
+  Object.assign(EMP, upd); const i = EMPRESAS.findIndex((e) => e.id === EMP.id); if (i >= 0) EMPRESAS[i] = EMP;
+  aplicarMarca();
+}
+
+/* ---------- Marca: o que a IA e os desenhos usam ---------- */
+function renderMarca(onboarding) {
+  const e = EMP;
+  const html = `${onboarding ? `<h2>A tua marca</h2><p class="hint">Passo 2 de 3 · Confirma o que a IA percebeu. Isto define o tom dos textos e o aspeto das imagens.</p>` : `<h2>Marca da empresa</h2>`}
+  <div class="row" style="align-items:center;margin-top:12px"><div style="flex:0 0 84px"><div class="logoBox" id="logoBox">${e.logo_url ? `<img src="${esc(e.logo_url)}">` : "Logótipo"}</div></div>
+    <div><button class="btn" id="logoBtn" style="margin:0">Carregar logótipo</button><p class="hint">PNG com fundo transparente fica melhor.</p></div></div>
+  <input type="file" id="logoF" accept="image/*" hidden>
+  <label>Nome</label><input id="m_nome" value="${esc(e.nome)}">
+  <label>Site</label><div class="row"><input id="m_site" value="${esc(e.site || "")}"><button class="btn" id="ler" style="margin:0;flex:0 0 auto;width:auto;padding:0 14px">✨ Ler site</button></div>
+  <label>O que a empresa faz</label><textarea id="m_descricao" style="min-height:70px">${esc(e.descricao || "")}</textarea>
+  <label>Serviços / produtos</label><textarea id="m_servicos" style="min-height:70px">${esc(e.servicos || "")}</textarea>
+  <label>Clientes</label><input id="m_publico" value="${esc(e.publico || "")}">
+  <div class="row"><div><label>Localidade</label><input id="m_localidade" value="${esc(e.localidade || "")}"></div><div><label>Tom</label><input id="m_tom" value="${esc(e.tom || "")}"></div></div>
+  <label>Lema / slogan</label><input id="m_lema" value="${esc(e.lema || "")}">
+  <label>Hashtags habituais</label><input id="m_hashtags" value="${esc(e.hashtags || "")}">
+  <div class="row"><div><label>Cor de fundo</label><input type="color" id="m_cor_fundo" value="${esc(e.cor_fundo || "#12151a")}"></div>
+    <div><label>Cor da marca</label><input type="color" id="m_cor_destaque" value="${esc(e.cor_destaque || "#c97a3d")}"></div></div>
+  <label>Pré-visualização</label><canvas id="pvm" width="1080" height="1350" style="width:60%;border-radius:10px;display:block"></canvas>
+  <button class="btn cu" id="guardar">${onboarding ? "Continuar" : "Guardar"}</button>
+  ${onboarding ? "" : `<button class="btn ghost" id="voltar">Voltar</button>`}`;
+  if (onboarding) app.innerHTML = `<div class="login" style="text-align:left;max-width:520px">${html}</div>`; else shell(html);
+  const campos = ["nome", "site", "descricao", "servicos", "publico", "localidade", "tom", "lema", "hashtags", "cor_fundo", "cor_destaque"];
+  const ler = () => Object.fromEntries(campos.map((k) => [k, $("#m_" + k).value.trim()]));
+  const pv = () => { const tmp = EMP; EMP = { ...EMP, ...ler() }; aplicarMarca(); fontes().then(() => desenhar($("#pvm"), { tipo: "ponto", titulo: "Assim ficam as tuas imagens", texto: "As cores, o logótipo e o site aparecem em todos os carrosséis e vídeos." }, 1, 5)); EMP = tmp; };
+  ["m_cor_fundo", "m_cor_destaque", "m_nome", "m_site", "m_localidade", "m_lema"].forEach((id) => ($("#" + id).oninput = pv));
+  setTimeout(pv, 50);
+  $("#logoBtn").onclick = () => $("#logoF").click();
+  $("#logoF").onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    const b = busy("A carregar o logótipo…");
+    try {
+      const path = `${EMP.id}/marca/logo-${Date.now()}.${(f.name.split(".").pop() || "png").toLowerCase()}`;
+      const { error } = await sb.storage.from("sp").upload(path, f, { contentType: f.type });
+      if (error) throw error;
+      const url = sb.storage.from("sp").getPublicUrl(path).data.publicUrl;
+      await guardarEmpresa({ logo_url: url }); $("#logoBox").innerHTML = `<img src="${esc(url)}">`; setTimeout(pv, 300);
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  $("#ler").onclick = async () => {
+    const site = $("#m_site").value.trim(); if (!site) return toast("Escreve o site.", 1);
+    const b = busy("A IA está a ler o site…");
+    try { await guardarEmpresa({ site }); await preencherDoSite(site); b.done(); renderMarca(onboarding); toast("Preenchido a partir do site. Confirma e ajusta."); }
+    catch (e) { b.done(); toast(e.message, 1); }
+  };
+  $("#guardar").onclick = async () => {
+    const v = ler(); if (!v.nome) return toast("O nome não pode ficar vazio.", 1);
+    try { await guardarEmpresa(v); if (onboarding) renderLigarRedes(true); else { toast("Marca guardada."); go("definicoes"); } } catch (e) { toast(e.message, 1); }
+  };
+  if ($("#voltar")) $("#voltar").onclick = () => go("definicoes");
+}
+
+/* ---------- Ligar Facebook e Instagram (um botão) ---------- */
+function renderLigarRedes(onboarding) {
+  const fb = CONTAS.find((c) => c.rede === "facebook"), ig = CONTAS.find((c) => c.rede === "instagram");
+  const html = `${onboarding ? `<h2>Ligar as redes</h2><p class="hint">Passo 3 de 3 · Entras com o teu Facebook e escolhes a página da empresa. O Instagram ligado a essa página vem junto.</p>` : `<h2>Facebook e Instagram</h2>`}
+  <div class="card" style="margin-top:14px">
+    <div class="stat"><span>Facebook</span>${fb ? `<span class="ok">✓ ${esc(fb.nome)}</span>` : `<span class="no">Por ligar</span>`}</div>
+    <div class="stat"><span>Instagram</span>${ig ? `<span class="ok">✓ @${esc(ig.nome)}</span>` : `<span class="no">Por ligar</span>`}</div></div>
+  <button class="btn cu fbtn" id="ligar">${fb ? "Ligar outra página" : "Ligar Facebook e Instagram"}</button>
+  <details><summary>O Instagram não aparece?</summary><ol>
+    <li>No Instagram: Definições → Tipo de conta → muda para <b>Conta profissional</b> (empresa).</li>
+    <li>Na página do Facebook: Definições → Contas ligadas → <b>Instagram</b> → ligar a conta.</li>
+    <li>Volta aqui e carrega outra vez em “Ligar”.</li></ol></details>
+  ${fb && !onboarding ? `<button class="btn red" id="desligar">Desligar redes</button>` : ""}
+  ${onboarding ? `<button class="btn ghost" id="depois">Fazer isto mais tarde</button>` : `<button class="btn ghost" id="voltar">Voltar</button>`}`;
+  if (onboarding) app.innerHTML = `<div class="login" style="text-align:left;max-width:460px">${html}</div>`; else shell(html);
+  $("#ligar").onclick = async () => {
+    if (PAPEL !== "dono") return toast("Só o dono da empresa pode ligar as redes.", 1);
+    const b = busy("A abrir o Facebook…");
+    try { const r = await fn("sp-meta", { acao: "inicio" }); location.href = r.url; } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  if ($("#desligar")) $("#desligar").onclick = async () => {
+    if (!confirmar("Desligar o Facebook e o Instagram desta empresa? As publicações agendadas deixam de sair.")) return;
+    await sb.from("sp_contas").delete().eq("empresa_id", EMP.id); CONTAS = []; renderLigarRedes(false);
+  };
+  if ($("#depois")) $("#depois").onclick = () => go("agenda");
+  if ($("#voltar")) $("#voltar").onclick = () => go("definicoes");
+}
+async function voltaDoFacebook(code, state) {
+  history.replaceState(null, "", location.pathname);
+  const b = busy("A ligar à tua conta do Facebook…");
+  try {
+    const r = await fn("sp-meta", { acao: "trocar", code, estado: state, empresa_id: "-" });
+    b.done();
+    usarEmpresa(EMPRESAS.find((e) => e.id === r.empresa_id) || EMP);
+    const m = modal(`<h2>Escolhe a página</h2><p class="hint">Qual é a página de Facebook de <b>${esc(EMP.nome)}</b>?</p>
+      ${r.paginas.map((p) => `<button class="tipo pag" data-p="${esc(p.id)}" style="width:100%;margin-bottom:8px;display:flex;gap:12px;align-items:center">
+        ${p.foto ? `<img src="${esc(p.foto)}" style="width:44px;height:44px;border-radius:50%">` : ""}<div><b>${esc(p.nome)}</b>
+        <span>${p.ig ? "Instagram: @" + esc(p.ig.nome) : "Sem Instagram ligado"}</span></div></button>`).join("")}
+      <button class="btn ghost" id="mX">Cancelar</button>`);
+    $("#mX").onclick = () => { m.close(); go("agenda"); };
+    m.el.querySelectorAll(".pag").forEach((el) => (el.onclick = async () => {
+      const b2 = busy("A guardar…");
+      try {
+        const x = await fn("sp-meta", { acao: "escolher", estado: state, pagina_id: el.dataset.p, empresa_id: "-" });
+        b2.done(); m.close(); usarEmpresa(EMP);
+        toast(`Ligado: ${x.facebook}${x.instagram ? " + @" + x.instagram : " (sem Instagram)"}`);
+        setTimeout(() => go("agenda"), 400);
+      } catch (e) { b2.done(); toast(e.message, 1); }
+    }));
+  } catch (e) { b.done(); toast(e.message, 1); go("definicoes", "redes"); }
+}
+
+/* ---------- Definições ---------- */
+async function renderDefinicoes(sec) {
+  if (sec === "redes") return renderLigarRedes(false);
+  if (sec === "marca") return renderMarca(false);
+  if (sec === "plano") return renderPlano();
+  const { data: u } = await sb.auth.getUser();
+  const fb = CONTAS.find((c) => c.rede === "facebook"), ig = CONTAS.find((c) => c.rede === "instagram");
+  shell(`<h2>Definições</h2>
+  <button class="tipo" data-s="redes" style="width:100%;margin-bottom:10px"><b>🔗 Facebook e Instagram</b><span>${fb ? `${esc(fb.nome)}${ig ? " · @" + esc(ig.nome) : " · sem Instagram"}` : "Por ligar — toca para ligar"}</span></button>
+  <button class="tipo" data-s="marca" style="width:100%;margin-bottom:10px"><b>🎨 Marca</b><span>Logótipo, cores, descrição e tom que a IA usa</span></button>
+  <button class="tipo" data-s="plano" style="width:100%;margin-bottom:10px"><b>✨ Plano e créditos</b><span>${esc(EMP.plano)} · ${EMP.creditos} créditos</span></button>
+  <h3>Conta</h3><p class="hint">Sessão: ${esc(u?.user?.email)}</p>
+  <button class="btn" id="install" style="display:${window._bip ? "flex" : "none"}">Instalar no telemóvel</button>
+  <button class="btn ghost" id="out">Sair</button>
+  <p class="hint" style="margin-top:20px"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="eliminar-dados.html">Eliminar dados</a></p>`);
+  app.querySelectorAll("[data-s]").forEach((b) => (b.onclick = () => go("definicoes", b.dataset.s)));
+  $("#install").onclick = () => window._bip && window._bip.prompt();
+  $("#out").onclick = async () => { await sb.auth.signOut(); EMP = null; EMPRESAS = []; renderLogin(); };
+}
+const CUSTOS = [["Legenda, carrossel ou textos de Reel", 1], ["Editar ou criar imagem", 2], ["Animar foto em vídeo (8 s)", 25]];
+async function renderPlano() {
+  const { data: planos } = await sb.from("sp_planos").select("*").order("ordem");
+  const { data: uso } = await sb.from("sp_uso").select("acao,creditos,criado_em").eq("empresa_id", EMP.id).order("criado_em", { ascending: false }).limit(15);
+  shell(`<h2>Plano e créditos</h2>
+  <div class="card"><div class="stat"><span>Plano atual</span><b>${esc((planos || []).find((p) => p.id === EMP.plano)?.nome || EMP.plano)}</b></div>
+    <div class="stat"><span>Créditos disponíveis</span><b class="ok">${EMP.creditos}</b></div>
+    <div class="stat"><span>Renovam a</span><span>${new Date(EMP.creditos_renovam_em).toLocaleDateString("pt-PT")}</span></div></div>
+  <h3>Planos</h3>
+  ${(planos || []).map((p) => `<div class="card plano ${p.id === EMP.plano ? "atual" : ""}"><div style="display:flex;justify-content:space-between;align-items:baseline">
+    <b style="font-size:18px">${esc(p.nome)}</b><b style="font-size:20px">${p.preco_eur > 0 ? p.preco_eur + " €<small style='font-size:12px;color:var(--tx2)'>/mês</small>" : "0 €"}</b></div>
+    <p class="hint">${p.creditos_mes} créditos por mês · publicações ilimitadas</p>
+    ${p.id === EMP.plano ? `<p class="ok" style="margin-top:6px">✓ Plano atual</p>` : p.preco_eur > 0 ? `<button class="btn cu" data-p="${p.id}">Escolher ${esc(p.nome)}</button>` : ""}</div>`).join("")}
+  ${EMP.stripe_customer ? `<button class="btn" id="portal">Gerir pagamento e faturas</button>` : ""}
+  <h3>Quanto gasta cada coisa</h3><div class="card">${CUSTOS.map(([a, n]) => `<div class="stat"><span>${a}</span><b>${n}</b></div>`).join("")}
+    <div class="stat"><span>Agendar e publicar</span><b>grátis</b></div></div>
+  ${uso?.length ? `<h3>Últimos gastos</h3><div class="card">${uso.map((x) => `<div class="stat"><span>${esc(x.acao)} <small style="color:var(--tx2)">${fmt(x.criado_em)}</small></span><b>${x.creditos > 0 ? "+" : ""}${x.creditos}</b></div>`).join("")}</div>` : ""}
+  <button class="btn ghost" id="voltar">Voltar</button>`);
+  app.querySelectorAll("[data-p]").forEach((b) => (b.onclick = async () => {
+    if (PAPEL !== "dono") return toast("Só o dono da empresa pode mudar o plano.", 1);
+    const bz = busy("A abrir o pagamento…");
+    try { const r = await fn("sp-pagamentos", { acao: "checkout", plano: b.dataset.p }); location.href = r.url; } catch (e) { bz.done(); toast(e.message, 1); }
+  }));
+  if ($("#portal")) $("#portal").onclick = async () => { try { const r = await fn("sp-pagamentos", { acao: "portal" }); location.href = r.url; } catch (e) { toast(e.message, 1); } };
+  $("#voltar").onclick = () => go("definicoes");
+}
+
+/* ---------- Arranque ---------- */
+async function arrancar() {
+  const q = new URLSearchParams(location.search);
+  try { await carregarEmpresas(); } catch (e) { return toast("Erro a carregar: " + e.message, 1); }
+  if (q.get("code") && (q.get("state") || "").startsWith("meta_")) return voltaDoFacebook(q.get("code"), q.get("state"));
+  if (q.get("error_reason") || q.get("error")) { history.replaceState(null, "", location.pathname); toast("Ligação ao Facebook cancelada.", 1); }
+  if (q.get("pago")) {
+    history.replaceState(null, "", location.pathname);
+    toast(q.get("pago") === "1" ? "Pagamento feito! O plano atualiza em segundos." : "Pagamento cancelado.", q.get("pago") !== "1");
+    setTimeout(async () => { await carregarEmpresas(); go(view); }, 4000);
+  }
+  if (!EMP) return renderOnboarding();
+  go("agenda");
+}
+
+/* ---------- Agenda ---------- */
+async function loadPosts() {
+  const { data, error } = await sb.from("sp_posts").select("*").eq("empresa_id", EMP.id).order("agendado_para", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false });
+  if (error) throw error;
+  posts = data;
+}
+async function renderAgenda() {
+  shell(`<div class="spin" style="margin:40px auto"></div>`);
+  try { await loadPosts(); } catch (e) { return shell(`<div class="empty">Erro a carregar: ${esc(e.message)}</div>`); }
+  const prox = posts.filter((p) => p.estado !== "publicado");
+  const feitas = posts.filter((p) => p.estado === "publicado").sort((a, b) => new Date(b.publicado_em) - new Date(a.publicado_em));
+  const lista = filtro === "proximas" ? prox : feitas;
+  shell(`<h2>Agenda</h2>
+  <div class="tabs2"><button data-f="proximas" class="${filtro === "proximas" ? "on" : ""}">Por publicar (${prox.length})</button>
+  <button data-f="feitas" class="${filtro === "feitas" ? "on" : ""}">Publicadas (${feitas.length})</button></div>
+  ${lista.length ? lista.map(cardPost).join("") : `<div class="empty">${filtro === "proximas" ? "Nada agendado.<br>Carrega em <b>Nova</b> para preparar uma publicação." : "Ainda não há publicações feitas pela app."}</div>`}`);
+  app.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { filtro = b.dataset.f; renderAgenda(); }));
+  app.querySelectorAll(".post").forEach((el) => (el.onclick = () => go("post", el.dataset.id)));
+}
+function cardPost(p) {
+  const img = p.imagens[0] ? `<img src="${esc(p.imagens[0])}" loading="lazy">` : p.video ? `<video src="${esc(p.video)}#t=0.5" muted playsinline preload="metadata" style="width:72px;height:90px;border-radius:10px;object-fit:cover;flex:none"></video>` : `<div class="noimg"></div>`;
+  const redes = p.redes.map((r) => (r === "facebook" ? "FB" : "IG")).join(" + ");
+  const quando = p.estado === "publicado" ? fmt(p.publicado_em) : fmt(p.agendado_para);
+  return `<div class="card post" data-id="${p.id}">${img}<div style="flex:1;min-width:0">
+  <div class="meta"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span><span>${quando}</span><span>${redes}</span>${p.video ? "<span>🎬 vídeo</span>" : ""}${!p.video && p.imagens.length > 1 ? `<span>${p.imagens.length} imagens</span>` : ""}</div>
+  <p>${esc(p.titulo ? p.titulo + " — " : "")}${esc(p.legenda)}</p>${p.erro ? `<p style="color:var(--err);font-size:12px;margin-top:4px">${esc(p.erro)}</p>` : ""}</div></div>`;
+}
+
+/* ---------- Ver / editar publicação ---------- */
+async function renderPost(id) {
+  let p = posts.find((x) => x.id === id);
+  if (!p) { const { data } = await sb.from("sp_posts").select("*").eq("id", id).single(); p = data; }
+  const pub = p.estado === "publicado";
+  shell(`<h2>${pub ? "Publicação feita" : "Editar publicação"}</h2>
+  ${p.video ? `<video src="${esc(p.video)}" controls playsinline style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video>` : `<div class="gallery">${p.imagens.map((u) => `<img src="${esc(u)}">`).join("")}</div>`}
+  <div class="meta" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span>
+  <span class="hint" style="margin:0">${pub ? "Publicada " + fmt(p.publicado_em) : fmt(p.agendado_para)}</span></div>
+  ${p.erro ? `<div class="card" style="border-color:#4a2a27;margin-top:12px;color:var(--err);font-size:14px">${esc(p.erro)}</div>` : ""}
+  <label>Legenda</label><textarea id="leg" ${pub ? "readonly" : ""} style="min-height:200px">${esc(p.legenda)}</textarea>
+  ${pub ? `${p.fb_post_id ? `<a class="btn" href="https://www.facebook.com/${esc(p.fb_post_id)}" target="_blank">Ver no Facebook</a>` : ""}
+     ${CONTAS.find((c) => c.rede === "instagram") ? `<a class="btn" href="https://www.instagram.com/${esc(CONTAS.find((c) => c.rede === "instagram").nome)}/" target="_blank">Abrir Instagram</a>` : ""}` : `
+  <div class="chk" style="margin-top:14px"><label><input type="checkbox" id="fb" ${p.redes.includes("facebook") ? "checked" : ""}>Facebook</label>
+  <label><input type="checkbox" id="ig" ${p.redes.includes("instagram") ? "checked" : ""}>Instagram</label></div>
+  <label>Data e hora</label><input type="datetime-local" id="dt" value="${localDT(p.agendado_para || amanha())}">
+  <button class="btn cu" id="save">Guardar e agendar</button>
+  <button class="btn" id="now">Publicar agora</button>`}
+  <button class="btn red" id="del">Apagar da app</button>
+  <button class="btn ghost" id="back">Voltar</button>`);
+  $("#back").onclick = () => go("agenda");
+  $("#del").onclick = async () => {
+    if (!confirmar(pub ? "Apagar só da app? (no Facebook/Instagram fica publicada)" : "Apagar esta publicação?")) return;
+    await sb.from("sp_posts").delete().eq("id", p.id); toast("Apagada."); go("agenda");
+  };
+  if (pub) return;
+  const val = () => {
+    const redes = [$("#fb").checked && "facebook", $("#ig").checked && "instagram"].filter(Boolean);
+    if (!redes.length) throw new Error("Escolhe pelo menos uma rede.");
+    if (redes.includes("instagram") && !p.imagens.length && !p.video) throw new Error("O Instagram precisa de imagem.");
+    return { legenda: $("#leg").value, redes, agendado_para: new Date($("#dt").value).toISOString() };
+  };
+  $("#save").onclick = async () => {
+    try {
+      const v = val(); if (new Date(v.agendado_para) < new Date()) throw new Error("A data já passou. Usa “Publicar agora”.");
+      const { error } = await sb.from("sp_posts").update({ ...v, estado: "agendado", erro: null }).eq("id", p.id);
+      if (error) throw error; toast("Agendada para " + fmt(v.agendado_para)); go("agenda");
+    } catch (e) { toast(e.message, 1); }
+  };
+  $("#now").onclick = async () => {
+    try {
+      const v = val(); const { error } = await sb.from("sp_posts").update({ ...v, estado: "rascunho" }).eq("id", p.id);
+      if (error) throw error; await publicarAgora(p.id);
+    } catch (e) { toast(e.message, 1); }
+  };
+}
+function confirmar(m) { return window.confirm(m); }
+async function publicarAgora(id) {
+  const b = busy("A publicar no Facebook e Instagram…");
+  try {
+    const r = await fn("sp-publicar", { id });
+    const x = (r.publicados || [])[0];
+    b.done();
+    if (!x) return toast("Esta publicação já não estava por publicar.", 1);
+    if (x.estado === "erro") toast("Atenção: " + x.erro, 1); else toast("Publicada!");
+    go("agenda");
+  } catch (e) { b.done(); toast(e.message, 1); }
+}
+
+/* ---------- Nova publicação ---------- */
+function renderNova() {
+  if (!draft) {
+    shell(`<h2>Nova publicação</h2><div class="tipos">
+    <button class="tipo" data-t="fotos"><b>📷 Fotos de um trabalho</b><span>Tiras fotos do trabalho ou produto. A IA escreve a legenda.</span></button>
+    <button class="tipo" data-t="antes_depois"><b>↔️ Antes e depois</b><span>Duas fotos, a app monta com as etiquetas ANTES / DEPOIS e o logótipo.</span></button>
+    <button class="tipo" data-t="video"><b>🎬 Vídeo / Reel</b><span>Carregas um vídeo: cortas, juntas logótipo e texto. Sai como Reel.</span></button>
+    <button class="tipo" data-t="reel"><b>🎞️ Reel automático com fotos</b><span>Escolhes 3 a 8 fotos, a IA escreve os textos e a app monta o vídeo.</span></button>
+    <button class="tipo" data-t="carrossel"><b>🧩 Carrossel</b><span>Dás o tema, a IA escreve os diapositivos e a app desenha-os no estilo da tua marca.</span></button>
+    <button class="tipo" data-t="texto"><b>✍️ Só texto (Facebook)</b><span>Aviso, horário, novidade sem imagem.</span></button></div>`);
+    app.querySelectorAll(".tipo").forEach((b) => (b.onclick = () => {
+      draft = { tipo: b.dataset.t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", antes: null, depois: null, ad: "empilhado", textos: [], v: null, redes: b.dataset.t === "texto" ? ["facebook"] : ["facebook", "instagram"], quando: localDT(amanha()) };
+      renderNova();
+    }));
+    return;
+  }
+  if (draft.tipo === "carrossel") return renderCarrossel();
+  if (draft.tipo === "antes_depois") return renderAD();
+  if (draft.tipo === "video") return renderVideo();
+  if (draft.tipo === "reel") return renderReel();
+  renderFotos();
+}
+
+function blocoFinal() {
+  return `<label>Onde publicar</label>
+  <div class="chk"><label><input type="checkbox" id="fb" ${draft.redes.includes("facebook") ? "checked" : ""}>Facebook</label>
+  <label><input type="checkbox" id="ig" ${draft.redes.includes("instagram") ? "checked" : ""} ${draft.tipo === "texto" ? "disabled" : ""}>Instagram</label></div>
+  <label>Data e hora</label><input type="datetime-local" id="dt" value="${draft.quando}">
+  <button class="btn cu" id="agendar">Agendar</button>
+  <div class="row"><button class="btn" id="agora">Publicar agora</button><button class="btn ghost" id="rasc">Guardar rascunho</button></div>
+  <button class="btn ghost" id="cancel" style="color:var(--tx2)">Cancelar</button>`;
+}
+function ligarFinal(getImagens) {
+  const sync = () => { draft.redes = [$("#fb").checked && "facebook", $("#ig").checked && "instagram"].filter(Boolean); draft.quando = $("#dt").value; };
+  $("#fb").onchange = $("#ig").onchange = $("#dt").onchange = sync;
+  $("#cancel").onclick = () => { if (confirmar("Descartar esta publicação?")) go("nova"); };
+  const gravar = async (modo) => {
+    sync();
+    try {
+      if (!draft.redes.length) throw new Error("Escolhe pelo menos uma rede.");
+      if (!draft.legenda.trim()) throw new Error("Falta a legenda.");
+      const quando = new Date(draft.quando);
+      if (modo === "agendado" && quando < new Date()) throw new Error("Essa hora já passou. Escolhe outra ou usa “Publicar agora”.");
+      const g = await getImagens();
+      const imagens = Array.isArray(g) ? g : g.imagens, video = Array.isArray(g) ? null : g.video;
+      if (draft.redes.includes("instagram") && !imagens.length && !video) throw new Error("O Instagram precisa de pelo menos uma imagem.");
+      const row = { empresa_id: EMP.id, criado_por: (await sb.auth.getUser()).data.user?.id, tipo: draft.tipo, titulo: draft.tema || null, legenda: draft.legenda, imagens, video, redes: draft.redes, agendado_para: quando.toISOString(), estado: modo === "agendado" ? "agendado" : "rascunho" };
+      const { data, error } = await sb.from("sp_posts").insert(row).select().single();
+      if (error) throw error;
+      draft = null;
+      if (modo === "agora") return publicarAgora(data.id);
+      toast(modo === "agendado" ? "Agendada para " + fmt(row.agendado_para) : "Rascunho guardado.");
+      go("agenda");
+    } catch (e) { toast(e.message, 1); }
+  };
+  $("#agendar").onclick = () => gravar("agendado");
+  $("#agora").onclick = () => { if (confirmar("Publicar já no " + draft.redes.join(" e ") + "?")) gravar("agora"); };
+  $("#rasc").onclick = () => gravar("rascunho");
+}
+
+/* --- Fotos --- */
+function renderFotos() {
+  const t = draft.tipo === "texto";
+  shell(`<h2>${t ? "Publicação de texto" : "Fotos de um trabalho"}</h2>
+  ${t ? "" : `<label>Fotos (até 10, pela ordem em que aparecem)</label>
+  <select id="corte"><option value="cortar">Cortar ao formato vertical 4:5 (recomendado)</option><option value="fundo">Mostrar a foto inteira com fundo da marca</option><option value="quadrado">Quadrado 1:1</option></select>
+  <div class="thumbs" id="th"></div><input type="file" id="file" accept="image/*" multiple hidden>`}
+  <label>O que é este trabalho? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Remodelação de uma cozinha: armários novos, bancada em pedra, montagem em 2 dias.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:200px" placeholder="Escreve aqui ou usa a IA">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  if (!t) {
+    $("#corte").value = draft.corte;
+    $("#corte").onchange = (e) => { draft.corte = e.target.value; toast("O formato aplica-se às próximas fotos que juntares."); };
+    $("#file").onchange = (e) => { addFotos([...e.target.files]); e.target.value = ""; };
+    drawThumbs();
+  }
+  $("#ia").onclick = async () => {
+    if (draft.imgs.some((i) => !i.url)) return toast("Espera que as fotos acabem de carregar.", 1);
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      const r = await fn("sp-ia", { acao: "legenda", notas: draft.notas, imagens: draft.imgs.map((i) => i.url), atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda; b.done();
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  ligarFinal(async () => {
+    if (draft.imgs.some((i) => !i.url)) throw new Error("Espera que as fotos acabem de carregar.");
+    return draft.imgs.map((i) => i.url);
+  });
+}
+function drawThumbs() {
+  const th = $("#th"); if (!th) return;
+  th.innerHTML = draft.imgs.map((im, i) => `<div class="th"><img src="${im.prev}"><span class="n">${i + 1}</span>${im.url ? "" : `<div class="ld">a carregar…</div>`}
+    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="ia" data-i="${i}">✨</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
+    (draft.imgs.length < 10 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div><div class="add" id="criaf"><b>✨</b>Criar imagem com IA</div>` : "");
+  const a = $("#addf"); if (a) a.onclick = () => $("#file").click();
+  const cr = $("#criaf"); if (cr) cr.onclick = async () => {
+    const url = await criarImagemIA(draft.notas);
+    if (url) { draft.imgs.push({ prev: url, url }); drawThumbs(); }
+  };
+  th.querySelectorAll(".ctl button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.imgs;
+    if (b.dataset.a === "ia") {
+      if (!L[i].url) return toast("Espera que a foto acabe de carregar.", 1);
+      return editarFotoIA(L[i].url).then((u) => { if (u) { L[i].url = u; L[i].prev = u; drawThumbs(); } });
+    }
+    if (b.dataset.a === "x") L.splice(i, 1);
+    if (b.dataset.a === "l" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.a === "r" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    drawThumbs();
+  }));
+}
+function loadImg(src) { return new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = ko; im.src = src; }); }
+async function prepararFoto(file, corte) {
+  const im = await loadImg(URL.createObjectURL(file));
+  const W = 1080, H = corte === "quadrado" ? 1080 : 1350;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+  if (corte === "fundo") {
+    const s = Math.min(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+    x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  } else {
+    const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+    x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  return c;
+}
+async function upload(canvas) {
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+  const d = new Date(), path = `${EMP.id}/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from("sp").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw error;
+  return sb.storage.from("sp").getPublicUrl(path).data.publicUrl;
+}
+async function addFotos(files) {
+  for (const f of files.slice(0, 10 - draft.imgs.length)) {
+    const item = { prev: URL.createObjectURL(f), url: null };
+    draft.imgs.push(item); drawThumbs();
+    try { const c = await prepararFoto(f, draft.corte); item.prev = c.toDataURL("image/jpeg", 0.6); item.url = await upload(c); }
+    catch (e) { draft.imgs.splice(draft.imgs.indexOf(item), 1); toast("Erro a carregar foto: " + e.message, 1); }
+    drawThumbs();
+  }
+}
+
+/* --- Carrossel --- */
+function renderCarrossel() {
+  shell(`<h2>Carrossel</h2>
+  <label>Tema</label><input id="tema" value="${esc(draft.tema)}" placeholder="Ex.: 5 erros comuns a escolher um fornecedor">
+  <label>Notas (opcional)</label><textarea id="notas" placeholder="O que queres que diga, a tua experiência, exemplos…">${esc(draft.notas)}</textarea>
+  <label>Foto de fundo da capa (opcional, mas recomendado)</label>
+  <div class="row"><button class="btn" id="capaBtn" style="margin:0">${draft.capa ? "Trocar foto" : "Escolher foto"}</button>${draft.capa ? `<button class="btn ghost" id="capaX" style="margin:0">Tirar</button>` : ""}</div>
+  <input type="file" id="capaF" accept="image/*" hidden>
+  <button class="btn ghost" id="capaIA">✨ Criar foto de capa com IA</button>
+  <button class="btn cu" id="ia">✨ Criar carrossel com IA</button>
+  <div id="slides" style="margin-top:16px"></div>
+  <button class="btn ghost" id="addS">+ Juntar diapositivo</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#tema").oninput = (e) => (draft.tema = e.target.value);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#capaBtn").onclick = () => $("#capaF").click();
+  $("#capaIA").onclick = async () => {
+    const url = await criarImagemIA(draft.tema ? "Fotografia de fundo para a capa de um carrossel sobre: " + draft.tema : "");
+    if (url) { draft.capa = await loadImg(url); renderCarrossel(); }
+  };
+  if ($("#capaX")) $("#capaX").onclick = () => { draft.capa = null; renderCarrossel(); };
+  $("#capaF").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; draft.capa = await loadImg(URL.createObjectURL(f)); renderCarrossel(); };
+  $("#addS").onclick = () => {
+    const fim = draft.slides.length && draft.slides[draft.slides.length - 1].tipo === "final";
+    draft.slides.splice(fim ? draft.slides.length - 1 : draft.slides.length, 0, { tipo: draft.slides.length ? "ponto" : "capa", titulo: "Título", texto: "Texto" });
+    drawSlides();
+  };
+  $("#ia").onclick = async () => {
+    if (!draft.tema.trim()) return toast("Escreve primeiro o tema.", 1);
+    const b = busy("A IA está a preparar o carrossel…");
+    try {
+      const r = await fn("sp-ia", { acao: "carrossel", tema: draft.tema, notas: draft.notas });
+      draft.slides = r.slides || []; draft.legenda = r.legenda || draft.legenda; $("#leg").value = draft.legenda;
+      b.done(); drawSlides();
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  drawSlides();
+  ligarFinal(async () => {
+    if (!draft.slides.length) throw new Error("O carrossel não tem diapositivos.");
+    const b = busy("A preparar as imagens…");
+    try {
+      await fontes();
+      const urls = [];
+      for (let i = 0; i < draft.slides.length; i++) {
+        b.set(`A enviar imagem ${i + 1} de ${draft.slides.length}…`);
+        const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+        desenhar(c, draft.slides[i], i, draft.slides.length); urls.push(await upload(c));
+      }
+      b.done(); return urls;
+    } catch (e) { b.done(); throw e; }
+  });
+}
+let fontsOk = null;
+function fontes() { return fontsOk ||= Promise.all(["400", "600", "700", "800"].map((w) => document.fonts.load(`${w} 40px Inter`))).then(() => LOGO.decode().catch(() => {})); }
+function drawSlides() {
+  const box = $("#slides"); if (!box) return;
+  box.innerHTML = draft.slides.map((s, i) => `<div class="slide"><div class="hd"><span>${i + 1}. ${s.tipo === "capa" ? "Capa" : s.tipo === "final" ? "Final" : "Ponto"}</span>
+    <span><button data-a="u" data-i="${i}">↑</button><button data-a="d" data-i="${i}">↓</button><button data-a="x" data-i="${i}">✕</button></span></div>
+    <canvas width="1080" height="1350" data-i="${i}"></canvas>
+    <input data-k="titulo" data-i="${i}" value="${esc(s.titulo)}"><textarea data-k="texto" data-i="${i}">${esc(s.texto)}</textarea></div>`).join("");
+  fontes().then(() => box.querySelectorAll("canvas").forEach((c) => desenhar(c, draft.slides[+c.dataset.i], +c.dataset.i, draft.slides.length)));
+  box.querySelectorAll("[data-k]").forEach((el) => (el.oninput = () => {
+    const i = +el.dataset.i; draft.slides[i][el.dataset.k] = el.value;
+    desenhar(box.querySelector(`canvas[data-i="${i}"]`), draft.slides[i], i, draft.slides.length);
+  }));
+  box.querySelectorAll(".hd button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.slides;
+    if (b.dataset.a === "x") L.splice(i, 1);
+    if (b.dataset.a === "u" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.a === "d" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    drawSlides();
+  }));
+}
+function linhas(x, txt, max) {
+  const out = [];
+  for (const par of String(txt || "").split("\n")) {
+    let l = "";
+    for (const w of par.split(/\s+/)) { const t = l ? l + " " + w : w; if (x.measureText(t).width > max && l) { out.push(l); l = w; } else l = t; }
+    out.push(l);
+  }
+  return out;
+}
+function bloco(x, txt, font, size, lh, color, X, Y, max) {
+  x.font = `${font} ${size}px Inter`; x.fillStyle = color;
+  const L = linhas(x, txt, max); L.forEach((l, i) => x.fillText(l, X, Y + i * size * lh)); return Y + L.length * size * lh;
+}
+function desenhar(c, s, i, n) {
+  const x = c.getContext("2d"), W = 1080, H = 1350, M = 72, max = W - 2 * M;
+  x.textBaseline = "top"; x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+  if (s.tipo === "capa" && draft.capa) {
+    const im = draft.capa, k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+    x.drawImage(im, (W - w) / 2, (H - h) * 0.62, w, h);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, B.fa(.35)); g.addColorStop(.45, B.fa(.6)); g.addColorStop(.78, B.fundo); g.addColorStop(1, B.fundo);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  // topo
+  if (LOGO.complete && LOGO.naturalWidth) x.drawImage(LOGO, M, 48, 56, 56 * LOGO.naturalHeight / LOGO.naturalWidth);
+  x.font = "600 24px Inter"; x.fillStyle = B.tx3; x.letterSpacing = "4px";
+  x.textAlign = "center"; x.fillText(B.curto, W / 2, 64); x.textAlign = "right"; x.fillText(`${i + 1}/${n}`, W - M, 64); x.textAlign = "left"; x.letterSpacing = "0px";
+  // conteúdo
+  if (s.tipo === "capa") {
+    x.font = "800 84px Inter"; const tl = linhas(x, s.titulo, max).length;
+    x.font = "400 44px Inter"; const sl = s.texto ? linhas(x, s.texto, max).length : 0;
+    let y = H - 200 - tl * 84 * 1.08 - sl * 44 * 1.45 - (sl ? 30 : 0);
+    x.fillStyle = B.cor; x.fillRect(M, y - 40, 90, 8);
+    y = bloco(x, s.titulo, "800", 84, 1.08, B.tx, M, y, max);
+    if (s.texto) bloco(x, s.texto, "400", 44, 1.45, B.tx2, M, y + 30, max);
+  } else if (s.tipo === "final") {
+    let y = 360;
+    y = bloco(x, s.titulo, "800", 80, 1.08, B.tx, M, y, max);
+    y = bloco(x, s.texto, "400", 44, 1.45, B.tx2, M, y + 34, max);
+    x.font = "800 72px Inter"; x.fillStyle = B.cor; x.fillText(B.site, M, y + 70);
+    x.font = "italic 400 36px Inter"; x.fillStyle = B.tx3; x.fillText(B.lema, M, y + 170);
+  } else {
+    const num = draft?.slides ? draft.slides.slice(0, i + 1).filter((z) => z.tipo === "ponto").length : i;
+    x.font = "800 240px Inter"; x.fillStyle = B.cor; x.fillText(String(num).padStart(2, "0"), M - 8, 250);
+    let y = bloco(x, s.titulo, "700", 72, 1.1, B.tx, M, 540, max);
+    bloco(x, s.texto, "400", 44, 1.45, B.tx2, M, y + 30, max);
+  }
+  // rodapé
+  x.font = "400 26px Inter"; x.fillStyle = B.tx3; x.fillText(B.site, M, H - 84);
+  x.textAlign = "right"; x.fillText(B.local, W - M, H - 84); x.textAlign = "left";
+  x.fillStyle = B.cor; x.fillRect(0, H - 10, W, 10);
+}
+
+/* ---------- Janela (modal) ---------- */
+function modal(html) {
+  const o = document.createElement("div"); o.className = "sheet-bg";
+  o.innerHTML = `<div class="sheet">${html}</div>`;
+  document.body.appendChild(o);
+  return { el: o.firstChild, close: () => o.remove() };
+}
+
+/* ---------- IA: editar, criar e animar fotos (Google Gemini) ---------- */
+const PRESETS = [
+  ["Limpar o fundo", "Limpa e arruma o fundo atrás do objeto principal (tira desarrumação, papéis, lixo, cabos soltos), mantendo o ambiente real."],
+  ["Fundo neutro", "Substitui o fundo por um fundo neutro liso, tipo estúdio, com uma luz suave no objeto principal."],
+  ["Melhorar luz", "Melhora a luz, o contraste e a nitidez da fotografia, com cores naturais e sem aspeto artificial."],
+  ["Em cima de mesa", "Coloca o objeto em cima de uma mesa/bancada limpa, com luz lateral suave."],
+];
+function editarFotoIA(url) {
+  return new Promise((done) => {
+    const m = modal(`<h2>Editar com IA</h2>
+      <img id="mImg" src="${esc(url)}" style="width:100%;border-radius:12px;max-height:45vh;object-fit:contain;background:#000">
+      <p class="hint">A IA só mexe no fundo, na luz e no enquadramento. O objeto principal fica igual — mas confirma sempre o resultado.</p>
+      <div class="chips">${PRESETS.map((p, i) => `<button data-p="${i}">${p[0]}</button>`).join("")}</div>
+      <label>Ou escreve o que queres</label><textarea id="mTxt" style="min-height:70px" placeholder="Ex.: tira o carro estacionado do lado esquerdo"></textarea>
+      <button class="btn cu" id="mGo">✨ Aplicar</button>
+      <div id="mRes" style="display:none"><div class="row"><button class="btn cu" id="mUse">Usar esta</button><button class="btn" id="mOrig">Ver original</button></div></div>
+      <button class="btn ghost" id="mAnim">🎬 Animar esta foto (vídeo 8 s, ≈1 €)</button>
+      <button class="btn ghost" id="mX" style="color:var(--tx2)">Fechar</button>`);
+    let novo = null;
+    m.el.querySelectorAll(".chips button").forEach((b) => (b.onclick = () => { $("#mTxt").value = PRESETS[+b.dataset.p][1]; }));
+    $("#mX").onclick = () => { m.close(); done(null); };
+    $("#mGo").onclick = async () => {
+      if (!$("#mTxt").value.trim()) return toast("Escolhe uma opção ou escreve o que queres.", 1);
+      const b = busy("A IA está a editar a foto… (10–30 s)");
+      try {
+        const r = await fn("sp-ia", { acao: "editar_imagem", url, instrucao: $("#mTxt").value });
+        novo = r.url; $("#mImg").src = novo; $("#mRes").style.display = "block"; $("#mGo").textContent = "✨ Tentar outra vez";
+      } catch (e) { toast(e.message, 1); }
+      b.done();
+    };
+    $("#mOrig").onclick = () => { const o = $("#mImg").src === url; $("#mImg").src = o ? novo : url; $("#mOrig").textContent = o ? "Ver original" : "Ver editada"; };
+    $("#mUse").onclick = () => { m.close(); done(novo); };
+    $("#mAnim").onclick = async () => { m.close(); done(null); await animarFoto(novo || url); };
+  });
+}
+function criarImagemIA(sugestao) {
+  return new Promise((done) => {
+    const m = modal(`<h2>Criar imagem com IA</h2>
+      <p class="hint">Bom para capas e ilustrações. Para mostrar trabalhos reais, usa sempre fotos verdadeiras.</p>
+      <label>Descreve a imagem</label><textarea id="mTxt" placeholder="Ex.: Bancada de trabalho arrumada com ferramentas, luz de fim de tarde">${esc(sugestao || "")}</textarea>
+      <label>Formato</label><select id="mFmt"><option value="4:5">Vertical 4:5 (feed)</option><option value="1:1">Quadrado</option><option value="9:16">Vertical 9:16 (Reel/Story)</option></select>
+      <button class="btn cu" id="mGo">✨ Criar</button>
+      <img id="mImg" style="display:none;width:100%;border-radius:12px;margin-top:12px">
+      <button class="btn cu" id="mUse" style="display:none">Usar esta</button>
+      <button class="btn ghost" id="mX" style="color:var(--tx2)">Fechar</button>`);
+    let url = null;
+    $("#mX").onclick = () => { m.close(); done(null); };
+    $("#mGo").onclick = async () => {
+      if (!$("#mTxt").value.trim()) return toast("Descreve a imagem.", 1);
+      const b = busy("A IA está a criar a imagem… (10–30 s)");
+      try {
+        const r = await fn("sp-ia", { acao: "criar_imagem", instrucao: $("#mTxt").value, formato: $("#mFmt").value });
+        url = r.url; $("#mImg").src = url; $("#mImg").style.display = "block"; $("#mUse").style.display = "flex"; $("#mGo").textContent = "✨ Criar outra";
+      } catch (e) { toast(e.message, 1); }
+      b.done();
+    };
+    $("#mUse").onclick = () => { m.close(); done(url); };
+  });
+}
+async function animarFoto(url) {
+  const instr = prompt("Como queres o movimento? (deixa vazio para um movimento de câmara suave)", "") ?? null;
+  if (instr === null) return;
+  if (!confirmar("Criar vídeo animado de 8 s com IA? Custa cerca de 1 € e demora 1 a 4 minutos.")) return;
+  const b = busy("A pedir o vídeo à IA…");
+  try {
+    const { operacao } = await fn("sp-ia", { acao: "animar", url, instrucao: instr });
+    for (let i = 0; i < 60; i++) {
+      b.set(`A IA está a criar o vídeo… ${i * 10} s (pode demorar até 4 min, não feches a app)`);
+      await new Promise((r) => setTimeout(r, 10000));
+      const r = await fn("sp-ia", { acao: "animar_estado", operacao });
+      if (r.pronto) {
+        b.done();
+        draft = novoDraft("video"); draft.notas = (draft.notas || "");
+        draft.v = { src: r.url, file: null, dur: 8, ini: 0, fim: 8, texto: "", logo: true, final: true, enq: "preencher" };
+        view = "nova"; return renderVideo();
+      }
+    }
+    throw new Error("O vídeo está a demorar demasiado. Tenta outra vez mais tarde.");
+  } catch (e) { b.done(); toast(e.message, 1); }
+}
+function novoDraft(t) {
+  return { tipo: t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", antes: null, depois: null, ad: "empilhado", textos: [], v: null, redes: ["facebook", "instagram"], quando: localDT(amanha()) };
+}
+
+/* ---------- Antes e depois ---------- */
+function renderAD() {
+  shell(`<h2>Antes e depois</h2>
+  <div class="row">
+    <div><label>ANTES</label><div class="add" id="slotA" style="aspect-ratio:4/5;overflow:hidden">${draft.antes ? `<img src="${draft.antes.prev}" style="width:100%;height:100%;object-fit:cover">` : "<b>+</b>Foto antes"}</div>
+      ${draft.antes?.url ? `<button class="btn ghost" data-ia="antes" style="padding:8px;font-size:13px">✨ Editar com IA</button>` : ""}</div>
+    <div><label>DEPOIS</label><div class="add" id="slotD" style="aspect-ratio:4/5;overflow:hidden">${draft.depois ? `<img src="${draft.depois.prev}" style="width:100%;height:100%;object-fit:cover">` : "<b>+</b>Foto depois"}</div>
+      ${draft.depois?.url ? `<button class="btn ghost" data-ia="depois" style="padding:8px;font-size:13px">✨ Editar com IA</button>` : ""}</div>
+  </div>
+  <input type="file" id="fA" accept="image/*" hidden><input type="file" id="fD" accept="image/*" hidden>
+  <label>Montagem</label><select id="lay"><option value="empilhado">Uma imagem: antes em cima, depois em baixo</option><option value="lado">Uma imagem: lado a lado</option><option value="carrossel">Duas imagens (desliza para ver o depois)</option></select>
+  <div id="prev" style="margin-top:12px"></div>
+  <label>O que foi feito? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Fachada degradada, limpa e pintada com tinta de exterior.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:200px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#lay").value = draft.ad;
+  $("#lay").onchange = (e) => { draft.ad = e.target.value; previewAD(); };
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#slotA").onclick = () => $("#fA").click();
+  $("#slotD").onclick = () => $("#fD").click();
+  const carregar = async (k, f) => {
+    if (!f) return;
+    const img = await loadImg(URL.createObjectURL(f));
+    draft[k] = { img, prev: img.src, url: null }; renderAD();
+    try { const c = await prepararFotoImg(img, "cortar"); draft[k].url = await upload(c); renderAD(); }
+    catch (e) { toast("Erro a carregar: " + e.message, 1); }
+  };
+  $("#fA").onchange = (e) => carregar("antes", e.target.files[0]);
+  $("#fD").onchange = (e) => carregar("depois", e.target.files[0]);
+  app.querySelectorAll("[data-ia]").forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.ia, u = await editarFotoIA(draft[k].url);
+    if (u) { draft[k] = { img: await loadImg(u), prev: u, url: u }; renderAD(); }
+  }));
+  $("#ia").onclick = async () => {
+    if (!draft.antes?.url || !draft.depois?.url) return toast("Junta as duas fotos primeiro.", 1);
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      const r = await fn("sp-ia", { acao: "legenda", notas: "Publicação ANTES e DEPOIS (1.ª foto antes, 2.ª depois). " + draft.notas, imagens: [draft.antes.url, draft.depois.url], atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda;
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  previewAD();
+  ligarFinal(async () => {
+    if (!draft.antes || !draft.depois) throw new Error("Faltam as fotos de antes e depois.");
+    const b = busy("A montar as imagens…");
+    try { await fontes(); const urls = []; for (const c of montarAD()) urls.push(await upload(c)); b.done(); return urls; }
+    catch (e) { b.done(); throw e; }
+  });
+}
+function previewAD() {
+  const box = $("#prev"); if (!box) return;
+  if (!draft.antes || !draft.depois) { box.innerHTML = ""; return; }
+  fontes().then(() => {
+    box.innerHTML = "";
+    montarAD().forEach((c) => { c.style.cssText = "width:100%;border-radius:12px;margin-bottom:8px;display:block"; box.appendChild(c); });
+  });
+}
+function cobrir(x, im, X, Y, W, H, fy = 0.5) {
+  const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+  x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+  x.drawImage(im, X + (W - w) / 2, Y + (H - h) * fy, w, h); x.restore();
+}
+function etiqueta(x, txt, X, Y, cor, size = 34) {
+  x.font = `800 ${size}px Inter`; x.letterSpacing = "3px";
+  const w = x.measureText(txt).width + size * 1.1, h = size * 1.7;
+  x.fillStyle = cor; x.beginPath(); x.roundRect(X, Y, w, h, 10); x.fill();
+  x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(txt, X + size * 0.55, Y + h / 2 + 2);
+  x.letterSpacing = "0px"; x.textBaseline = "top";
+}
+function marca(x, W, H) {
+  if (LOGO.naturalWidth) { const s = 64; x.drawImage(LOGO, W - s - 32, H - s - 32, s, s * LOGO.naturalHeight / LOGO.naturalWidth); }
+}
+function montarAD() {
+  const A = draft.antes.img, D = draft.depois.img, out = [];
+  const nova = (w = 1080, h = 1350) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.textBaseline = "top"; x.fillStyle = B.fundo; x.fillRect(0, 0, w, h); return [c, x]; };
+  if (draft.ad === "carrossel") {
+    for (const [im, t, cor] of [[A, "ANTES", B.cinza], [D, "DEPOIS", B.cor]]) {
+      const [c, x] = nova(); cobrir(x, im, 0, 0, 1080, 1350); etiqueta(x, t, 40, 40, cor, 40); marca(x, 1080, 1350);
+      x.fillStyle = B.cor; x.fillRect(0, 1340, 1080, 10); out.push(c);
+    }
+  } else if (draft.ad === "lado") {
+    const [c, x] = nova(); const g = 8, w = (1080 - g) / 2;
+    cobrir(x, A, 0, 0, w, 1350); cobrir(x, D, w + g, 0, w, 1350);
+    x.fillStyle = B.cor; x.fillRect(w, 0, g, 1350);
+    etiqueta(x, "ANTES", 28, 28, B.cinza); etiqueta(x, "DEPOIS", w + g + 28, 28, B.cor); marca(x, 1080, 1350); out.push(c);
+  } else {
+    const [c, x] = nova(); const g = 8, h = (1350 - g) / 2;
+    cobrir(x, A, 0, 0, 1080, h); cobrir(x, D, 0, h + g, 1080, h);
+    x.fillStyle = B.cor; x.fillRect(0, h, 1080, g);
+    etiqueta(x, "ANTES", 32, 32, B.cinza); etiqueta(x, "DEPOIS", 32, h + g + 32, B.cor); marca(x, 1080, 1350); out.push(c);
+  }
+  return out;
+}
+async function prepararFotoImg(im, corte) {
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"); x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+  const k = corte === "fundo" ? Math.min(W / im.width, H / im.height) : Math.max(W / im.width, H / im.height);
+  x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  return c;
+}
+
+/* ---------- Gravação de vídeo no telemóvel ---------- */
+function formatoVideo() {
+  for (const t of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return null;
+}
+async function gravar(canvas, durSeg, desenhar, audioTrack, aoProgresso) {
+  const mime = formatoVideo(); if (!mime) throw new Error("Este telemóvel não consegue gravar vídeo na app.");
+  const stream = canvas.captureStream(30);
+  let ac = null;
+  if (audioTrack) stream.addTrack(audioTrack);
+  else { // faixa de áudio silenciosa: o Instagram aceita melhor vídeos com áudio
+    ac = new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination();
+    g.gain.value = 0; o.connect(g).connect(d); o.start(); stream.addTrack(d.stream.getAudioTracks()[0]);
+  }
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+  const parts = []; rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  const fim = new Promise((r) => (rec.onstop = r));
+  rec.start(500);
+  const t0 = performance.now();
+  await new Promise((ok) => {
+    const passo = () => {
+      const t = (performance.now() - t0) / 1000;
+      if (t >= durSeg) return ok();
+      desenhar(t); aoProgresso && aoProgresso(t / durSeg);
+      requestAnimationFrame(passo);
+    };
+    passo();
+  });
+  rec.stop(); await fim; ac && ac.close();
+  return new Blob(parts, { type: mime.split(";")[0] });
+}
+async function uploadBlob(blob, ext) {
+  if (blob.size > 50 * 1024 * 1024) throw new Error("O vídeo tem mais de 50 MB. Corta-o mais curto.");
+  const d = new Date(), path = `${EMP.id}/${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await sb.storage.from("sp").upload(path, blob, { contentType: blob.type || "video/mp4" });
+  if (error) throw error;
+  return sb.storage.from("sp").getPublicUrl(path).data.publicUrl;
+}
+function extDe(blob) { return /webm/.test(blob.type) ? "webm" : /quicktime/.test(blob.type) ? "mov" : "mp4"; }
+function cartaoFinal(x, W, H, a) {
+  x.globalAlpha = a; x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+  if (LOGO.naturalWidth) { const s = W * 0.28; x.drawImage(LOGO, (W - s) / 2, H * 0.3, s, s * LOGO.naturalHeight / LOGO.naturalWidth); }
+  x.textAlign = "center"; x.textBaseline = "top";
+  x.font = `800 ${W * 0.1}px Inter`; x.fillStyle = B.cor; x.fillText(B.site, W / 2, H * 0.55);
+  x.font = `italic 400 ${W * 0.042}px Inter`; x.fillStyle = B.tx2; x.fillText(B.lema, W / 2, H * 0.55 + W * 0.15);
+  x.font = `600 ${W * 0.035}px Inter`; x.fillStyle = B.tx3; x.fillText(B.rodape, W / 2, H * 0.55 + W * 0.24);
+  x.textAlign = "left"; x.globalAlpha = 1; x.fillStyle = B.cor; x.fillRect(0, H - 8, W, 8);
+}
+function textoReel(x, W, H, txt, a = 1) {
+  if (!txt) return;
+  x.globalAlpha = a;
+  const g = x.createLinearGradient(0, H * 0.55, 0, H); g.addColorStop(0, B.fa(0)); g.addColorStop(1, B.fa(.92));
+  x.fillStyle = g; x.fillRect(0, H * 0.55, W, H * 0.45);
+  const M = W * 0.07, size = W * 0.075; x.font = `800 ${size}px Inter`; x.textBaseline = "top";
+  const L = linhas(x, txt, W - 2 * M), y0 = H * 0.8 - L.length * size * 1.15;
+  x.fillStyle = B.cor; x.fillRect(M, y0 - size * 0.5, size * 1.2, size * 0.12);
+  x.fillStyle = "#fff"; L.forEach((l, i) => x.fillText(l, M, y0 + i * size * 1.15));
+  x.globalAlpha = 1;
+}
+function logoTopo(x, W) {
+  if (!LOGO.naturalWidth) return;
+  const s = W * 0.075; x.globalAlpha = 0.95; x.drawImage(LOGO, W * 0.06, W * 0.07, s, s * LOGO.naturalHeight / LOGO.naturalWidth);
+  x.font = `700 ${W * 0.03}px Inter`; x.fillStyle = "#fff"; x.letterSpacing = "4px"; x.textBaseline = "middle";
+  x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 8; x.fillText(B.curto, W * 0.06 + s + 16, W * 0.07 + s / 2);
+  x.shadowBlur = 0; x.letterSpacing = "0px"; x.textBaseline = "top"; x.globalAlpha = 1;
+}
+
+/* ---------- Vídeo / Reel ---------- */
+function renderVideo() {
+  const v = draft.v;
+  shell(`<h2>Vídeo / Reel</h2>
+  ${v ? `<video id="vid" src="${esc(v.src)}" ${v.file ? "" : 'crossorigin="anonymous"'} controls playsinline style="width:100%;max-height:55vh;border-radius:12px;background:#000"></video>
+    <button class="btn ghost" id="trocar">Escolher outro vídeo</button>
+    <h3>Edição</h3>
+    <div class="row"><div><label>Começa aos (s)</label><input id="ini" type="number" step="0.5" min="0" value="${v.ini}"></div>
+      <div><label>Acaba aos (s)</label><input id="fim" type="number" step="0.5" min="0" value="${v.fim}"></div></div>
+    <p class="hint">Duração do vídeo: ${v.dur.toFixed(1)} s. Para Reels, o ideal é entre 7 e 60 s.</p>
+    <label>Texto por cima (opcional)</label><input id="vtx" value="${esc(v.texto)}" placeholder="Ex.: Antes de entregar ao cliente">
+    <label>Enquadramento</label><select id="enq"><option value="preencher">Encher o ecrã vertical (corta os lados)</option><option value="inteiro">Vídeo inteiro com fundo da marca</option></select>
+    <div class="chk" style="margin-top:12px"><label><input type="checkbox" id="vlogo" ${v.logo ? "checked" : ""}>Logótipo</label><label><input type="checkbox" id="vfinal" ${v.final ? "checked" : ""}>Final com o site</label></div>
+    <p class="hint">Se não mexeres em nada, o vídeo vai tal como está. Com edição, a app grava um vídeo novo vertical (demora o mesmo tempo que o vídeo).</p>`
+    : `<div class="add" id="pick" style="aspect-ratio:16/10"><b>+</b>Escolher ou gravar vídeo</div>`}
+  <input type="file" id="vf" accept="video/*" hidden>
+  <label>O que mostra o vídeo? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Montagem de um portão de correr na obra.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  const abrir = () => $("#vf").click();
+  if ($("#pick")) $("#pick").onclick = abrir;
+  if ($("#trocar")) $("#trocar").onclick = abrir;
+  $("#vf").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const src = URL.createObjectURL(f), t = document.createElement("video");
+    t.preload = "metadata"; t.src = src;
+    t.onloadedmetadata = () => { const d = t.duration || 0; draft.v = { src, file: f, dur: d, ini: 0, fim: +d.toFixed(1), texto: "", logo: true, final: true, enq: "preencher" }; renderVideo(); };
+  };
+  if (v) {
+    $("#vid").onloadedmetadata = (e) => { if (!v.dur) { v.dur = e.target.duration; v.fim = +v.dur.toFixed(1); renderVideo(); } };
+    $("#enq").value = v.enq;
+    $("#ini").oninput = (e) => (v.ini = Math.max(0, +e.target.value || 0));
+    $("#fim").oninput = (e) => (v.fim = +e.target.value || v.dur);
+    $("#vtx").oninput = (e) => (v.texto = e.target.value);
+    $("#enq").onchange = (e) => (v.enq = e.target.value);
+    $("#vlogo").onchange = (e) => (v.logo = e.target.checked);
+    $("#vfinal").onchange = (e) => (v.final = e.target.checked);
+  }
+  $("#ia").onclick = async () => {
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      let imgs = [];
+      if (v) { const c = await fotograma(v, (v.ini + v.fim) / 2); imgs = [await upload(c)]; }
+      const r = await fn("sp-ia", { acao: "legenda", notas: "Publicação de VÍDEO (a imagem é um fotograma). " + draft.notas, imagens: imgs, atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda;
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  ligarFinal(async () => {
+    if (!v) throw new Error("Escolhe primeiro o vídeo.");
+    const editado = v.ini > 0.05 || v.fim < v.dur - 0.05 || v.texto || v.logo || v.final || v.enq !== "preencher";
+    const b = busy("A preparar o vídeo…");
+    try {
+      const capa = await upload(await fotograma(v, Math.min(v.ini + 1, v.fim)));
+      let url;
+      if (!editado) {
+        if (v.file) { b.set("A enviar o vídeo…"); url = await uploadBlob(v.file, extDe(v.file)); } else url = v.src;
+      } else {
+        await fontes();
+        const blob = await editarVideo(v, (p) => b.set(`A gravar o vídeo editado… ${Math.round(p * 100)}%`));
+        b.set("A enviar o vídeo…"); url = await uploadBlob(blob, extDe(blob));
+      }
+      b.done(); return { imagens: [capa], video: url };
+    } catch (e) { b.done(); throw e; }
+  });
+}
+async function fotograma(v, t) {
+  const el = document.createElement("video"); if (!v.file) el.crossOrigin = "anonymous";
+  el.src = v.src; el.muted = true; el.playsInline = true;
+  await new Promise((r) => (el.onloadeddata = r)); el.currentTime = t; await new Promise((r) => (el.onseeked = r));
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d"); x.fillStyle = B.fundo; x.fillRect(0, 0, 1080, 1350); const k = Math.max(1080 / el.videoWidth, 1350 / el.videoHeight);
+  x.drawImage(el, (1080 - el.videoWidth * k) / 2, (1350 - el.videoHeight * k) / 2, el.videoWidth * k, el.videoHeight * k);
+  return c;
+}
+async function editarVideo(v, prog) {
+  const W = 720, H = 1280, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const el = document.createElement("video"); if (!v.file) el.crossOrigin = "anonymous";
+  el.src = v.src; el.playsInline = true;
+  await new Promise((r) => (el.onloadeddata = r));
+  el.currentTime = v.ini; await new Promise((r) => (el.onseeked = r));
+  let audio = null;
+  try { const ac = new AudioContext(), s = ac.createMediaElementSource(el), d = ac.createMediaStreamDestination(); s.connect(d); audio = d.stream.getAudioTracks()[0]; } catch (_) {}
+  const durV = Math.max(0.5, v.fim - v.ini), durF = v.final ? 2.2 : 0;
+  await el.play();
+  const blob = await gravar(c, durV + durF, (t) => {
+    x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+    if (t < durV) {
+      const vw = el.videoWidth, vh = el.videoHeight;
+      const k = v.enq === "inteiro" ? Math.min(W / vw, H / vh) : Math.max(W / vw, H / vh);
+      x.drawImage(el, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k);
+      if (v.logo) logoTopo(x, W);
+      textoReel(x, W, H, v.texto);
+      x.fillStyle = B.cor; x.fillRect(0, H - 6, W * (t / durV), 6);
+    } else {
+      if (!el.paused) el.pause();
+      cartaoFinal(x, W, H, Math.min(1, (t - durV) / 0.4));
+    }
+  }, audio, prog);
+  el.pause();
+  return blob;
+}
+
+/* ---------- Reel automático com fotos ---------- */
+function renderReel() {
+  shell(`<h2>Reel automático com fotos</h2>
+  <label>Fotos (3 a 8, pela ordem da história)</label>
+  <div class="thumbs" id="th"></div><input type="file" id="file" accept="image/*" multiple hidden>
+  <label>O que é este trabalho? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Restauro de uma mesa antiga: lixagem, reparação, verniz, entrega.">${esc(draft.notas)}</textarea>
+  <button class="btn cu" id="ia">✨ IA: escrever textos e legenda</button>
+  <div id="txts"></div>
+  <button class="btn" id="ver">▶︎ Pré-visualizar Reel</button>
+  <canvas id="pv" width="360" height="640" style="display:none;width:60%;margin:12px auto 0;border-radius:12px"></canvas>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#file").onchange = (e) => { addFotosReel([...e.target.files]); e.target.value = ""; };
+  drawThumbsReel(); drawTextos();
+  $("#ia").onclick = async () => {
+    if (draft.imgs.length < 2) return toast("Junta pelo menos 3 fotos.", 1);
+    if (draft.imgs.some((i) => !i.url)) return toast("Espera que as fotos acabem de carregar.", 1);
+    const b = busy("A IA está a escrever os textos…");
+    try {
+      const r = await fn("sp-ia", { acao: "reel_textos", notas: draft.notas, imagens: draft.imgs.map((i) => i.url) });
+      draft.textos = draft.imgs.map((_, i) => (r.textos || [])[i] || ""); draft.legenda = r.legenda || draft.legenda;
+      $("#leg").value = draft.legenda; drawTextos();
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  $("#ver").onclick = async () => {
+    if (draft.imgs.length < 2) return toast("Junta as fotos primeiro.", 1);
+    await fontes(); const c = $("#pv"); c.style.display = "block";
+    const dur = duracaoReel(), t0 = performance.now(), x = c.getContext("2d");
+    const passo = () => { const t = (performance.now() - t0) / 1000; if (t > dur || !document.body.contains(c)) return; x.setTransform(0.5, 0, 0, 0.5, 0, 0); frameReel(x, 720, 1280, t); requestAnimationFrame(passo); };
+    passo();
+  };
+  ligarFinal(async () => {
+    if (draft.imgs.length < 2) throw new Error("O Reel precisa de pelo menos 2 fotos.");
+    const b = busy("A montar o Reel…");
+    try {
+      await fontes();
+      const c = document.createElement("canvas"); c.width = 720; c.height = 1280; const x = c.getContext("2d");
+      const blob = await gravar(c, duracaoReel(), (t) => frameReel(x, 720, 1280, t), null, (p) => b.set(`A montar o Reel… ${Math.round(p * 100)}%`));
+      b.set("A enviar o Reel…");
+      const url = await uploadBlob(blob, extDe(blob));
+      b.done(); return { imagens: [draft.imgs[0].url], video: url };
+    } catch (e) { b.done(); throw e; }
+  });
+}
+const SEG = 2.6, FADE = 0.4, FIM = 2.4;
+function duracaoReel() { return draft.imgs.length * SEG + FIM; }
+function frameReel(x, W, H, t) {
+  x.fillStyle = B.fundo; x.fillRect(0, 0, W, H);
+  const n = draft.imgs.length, i = Math.min(n - 1, Math.floor(t / SEG));
+  const desenhaFoto = (k, a) => {
+    const im = draft.imgs[k].img; if (!im) return;
+    const tl = t - k * SEG, z = 1 + 0.1 * Math.min(1, Math.max(0, tl / (SEG + FADE)));
+    const s = Math.max(W / im.width, H / im.height) * z, w = im.width * s, h = im.height * s;
+    const dx = (k % 2 ? -1 : 1) * 20 * (tl / SEG);
+    x.globalAlpha = a; x.drawImage(im, (W - w) / 2 + dx, (H - h) / 2, w, h); x.globalAlpha = 1;
+  };
+  if (t < n * SEG) {
+    desenhaFoto(i, 1);
+    const tl = t - i * SEG;
+    if (i < n - 1 && tl > SEG - FADE) desenhaFoto(i + 1, (tl - (SEG - FADE)) / FADE);
+    logoTopo(x, W);
+    const a = Math.min(1, tl / 0.35);
+    textoReel(x, W, H, draft.textos[i], a);
+    x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(0, H - 6, W, 6);
+    x.fillStyle = B.cor; x.fillRect(0, H - 6, W * (t / (n * SEG)), 6);
+  } else {
+    desenhaFoto(n - 1, 1);
+    cartaoFinal(x, W, H, Math.min(1, (t - n * SEG) / 0.5));
+  }
+}
+function drawThumbsReel() {
+  const th = $("#th"); if (!th) return;
+  th.innerHTML = draft.imgs.map((im, i) => `<div class="th"><img src="${im.prev}"><span class="n">${i + 1}</span>${im.url ? "" : `<div class="ld">a carregar…</div>`}
+    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
+    (draft.imgs.length < 8 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div>` : "");
+  const a = $("#addf"); if (a) a.onclick = () => $("#file").click();
+  th.querySelectorAll(".ctl button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.imgs, T = draft.textos;
+    const troca = (j) => { [L[i], L[j]] = [L[j], L[i]]; [T[i], T[j]] = [T[j], T[i]]; };
+    if (b.dataset.a === "x") { L.splice(i, 1); T.splice(i, 1); }
+    if (b.dataset.a === "l" && i > 0) troca(i - 1);
+    if (b.dataset.a === "r" && i < L.length - 1) troca(i + 1);
+    drawThumbsReel(); drawTextos();
+  }));
+}
+function drawTextos() {
+  const box = $("#txts"); if (!box) return;
+  if (!draft.imgs.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<label>Texto em cada foto</label>` + draft.imgs.map((_, i) => `<input data-t="${i}" value="${esc(draft.textos[i] || "")}" placeholder="Foto ${i + 1}" style="margin-bottom:8px">`).join("");
+  box.querySelectorAll("[data-t]").forEach((el) => (el.oninput = () => (draft.textos[+el.dataset.t] = el.value)));
+}
+async function addFotosReel(files) {
+  for (const f of files.slice(0, 8 - draft.imgs.length)) {
+    const img = await loadImg(URL.createObjectURL(f));
+    const item = { prev: img.src, url: null, img };
+    draft.imgs.push(item); draft.textos.push(""); drawThumbsReel(); drawTextos();
+    try { const c = await prepararFotoImg(img, "cortar"); item.url = await upload(c); } catch (e) { toast("Erro: " + e.message, 1); }
+    drawThumbsReel();
+  }
+}
+
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window._bip = e; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+sb.auth.onAuthStateChange((ev) => {
+  if (ev === "PASSWORD_RECOVERY") {
+    const np = prompt("Nova palavra-passe (mínimo 8 caracteres):");
+    if (np) sb.auth.updateUser({ password: np }).then(({ error }) => toast(error ? error.message : "Palavra-passe alterada.", !!error));
+  }
+});
+sb.auth.getSession().then(({ data }) => (data.session ? arrancar() : renderLogin()));
+</script>
+</body>
+</html>
