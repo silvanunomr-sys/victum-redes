@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12151a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Victum Redes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#12151a;--bg2:#1a1e25;--bg3:#232831;--line:#2c323c;--tx:#f2f4f5;--tx2:#9aa3ad;--cu:#c97a3d;--ok:#4caf7a;--err:#e0604f}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:16px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(18,21,26,.94);backdrop-filter:blur(8px);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;border-bottom:1px solid var(--line)}
+header img{width:30px}header b{font-weight:800;letter-spacing:2px}header span{color:var(--tx2);font-size:13px;margin-left:auto}
+main{padding:16px 16px 30px;max-width:640px;margin:0 auto}
+h2{font-size:22px;font-weight:800;margin:6px 0 14px}
+h3{font-size:15px;font-weight:700;margin:20px 0 8px;color:var(--tx2);text-transform:uppercase;letter-spacing:1px}
+label{display:block;font-size:13px;color:var(--tx2);margin:14px 0 6px;font-weight:600}
+input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{outline:2px solid var(--cu);border-color:transparent}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:16px;background:var(--bg3);color:var(--tx);margin-top:10px;cursor:pointer}
+.btn.cu{background:var(--cu);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line)}.btn.red{background:transparent;color:var(--err);border:1px solid #4a2a27}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.post{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.post img,.post .noimg{width:72px;height:90px;border-radius:10px;object-fit:cover;background:var(--bg3);flex:none}
+.post .meta{font-size:13px;color:var(--tx2);margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.post p{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.b-agendado{background:#3a2a1c;color:var(--cu)}.b-publicado{background:#1d3527;color:var(--ok)}.b-erro{background:#3d211e;color:var(--err)}.b-rascunho{background:var(--bg3);color:var(--tx2)}.b-a_publicar{background:#1d2a3d;color:#7fb0ff}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(18,21,26,.96);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--tx2);font:inherit;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px}
+nav button.on{color:var(--cu)}nav svg{width:24px;height:24px}
+nav .plus{background:var(--cu);color:#fff;border-radius:14px;margin:0 6px;flex:.9}
+.tipos{display:grid;gap:12px}
+.tipo{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.tipo b{display:block;font-size:17px;margin-bottom:4px}.tipo span{color:var(--tx2);font-size:14px;line-height:1.4}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.th{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--bg3)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .ctl{position:absolute;bottom:4px;left:4px;right:4px;display:flex;justify-content:space-between}
+.th .ctl button{background:rgba(0,0,0,.65);border:0;color:#fff;border-radius:8px;width:30px;height:30px;font-size:15px}
+.th .n{position:absolute;top:4px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.th .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);font-size:12px}
+.add{aspect-ratio:4/5;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--tx2);font-size:13px;gap:4px;cursor:pointer}
+.add b{font-size:28px;color:var(--cu)}
+.chk{display:flex;gap:10px}.chk label{flex:1;margin:0;display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--cu)}
+.slide{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg2)}
+.slide canvas{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+.slide .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--tx2);font-weight:700;margin-bottom:8px}
+.slide .hd button{background:none;border:0;color:var(--tx2);font-size:14px;padding:4px 8px}
+.slide input,.slide textarea{margin-bottom:8px;font-size:15px;padding:10px 12px}.slide textarea{min-height:70px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:#2b313b;border-left:4px solid var(--cu);padding:14px;border-radius:12px;z-index:20;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:600px;margin:0 auto}
+.toast.err{border-color:var(--err)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#fff;font-weight:600;padding:30px;text-align:center}
+.spin{width:38px;height:38px;border:4px solid #444;border-top-color:var(--cu);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+.hint{font-size:13px;color:var(--tx2);line-height:1.5;margin-top:6px}
+.hint a{color:var(--cu)}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
+.gallery img{width:78%;flex:none;border-radius:12px;scroll-snap-align:center}
+.stat{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stat:last-child{border:0}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--err);font-weight:700}
+.login{max-width:380px;margin:12vh auto 0;padding:24px;text-align:center}
+.login img{width:84px;margin-bottom:14px}
+.tabs2{display:flex;gap:6px;margin-bottom:14px}.tabs2 button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--tx2);border-radius:10px;padding:10px;font:inherit;font-weight:600;font-size:14px}
+.tabs2 button.on{border-color:var(--cu);color:var(--cu)}
+.empty{text-align:center;color:var(--tx2);padding:40px 10px;line-height:1.6}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+details summary{font-weight:700;cursor:pointer}
+details ol{padding-left:20px;margin-top:10px;font-size:14px;line-height:1.6;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL = "https://dpwczgirqlrqttrhwutt.supabase.co";
+const SB_KEY = "sb_publishable_hatJiF00dFKvDJtARG7oMQ_Gp44eWng";
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LOGO = new Image(); LOGO.src = "logo.png";
+let view = "agenda", draft = null, posts = [], filtro = "proximas";
+
+function toast(msg, err) {
+  document.querySelectorAll(".toast").forEach((t) => t.remove());
+  const t = document.createElement("div"); t.className = "toast" + (err ? " err" : ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), err ? 7000 : 3500);
+}
+function busy(msg) {
+  const o = document.createElement("div"); o.className = "overlay"; o.innerHTML = `<div class="spin"></div><div>${esc(msg)}</div>`;
+  document.body.appendChild(o); return { set: (m) => (o.lastChild.textContent = m), done: () => o.remove() };
+}
+async function fn(name, body) {
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (error) {
+    let m = error.message;
+    try { const j = await error.context.json(); m = j.erro || m; } catch (_) {}
+    throw new Error(m);
+  }
+  if (data && data.erro) throw new Error(data.erro);
+  return data;
+}
+const fmt = (d) => d ? new Date(d).toLocaleString("pt-PT", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "sem data";
+const ESTADO = { rascunho: "Rascunho", agendado: "Agendado", a_publicar: "A publicar", publicado: "Publicado", erro: "Erro" };
+function localDT(d) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); }
+function amanha() { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 30, 0, 0); return d; }
+
+/* ---------- Ícones ---------- */
+const I = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>',
+  cog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+};
+
+function shell(inner) {
+  app.innerHTML = `<header><img src="logo.png" alt=""><b>VICTUM</b><span>Redes sociais</span></header><main>${inner}</main>
+  <nav><button data-v="agenda" class="${view === "agenda" ? "on" : ""}">${I.cal}Agenda</button>
+  <button data-v="nova" class="plus">${I.plus}Nova</button>
+  <button data-v="definicoes" class="${view === "definicoes" ? "on" : ""}">${I.cog}Definições</button></nav>`;
+  app.querySelectorAll("nav button").forEach((b) => (b.onclick = () => go(b.dataset.v)));
+}
+function go(v, arg) {
+  view = v; window.scrollTo(0, 0);
+  if (v === "agenda") return renderAgenda();
+  if (v === "nova") { draft = null; return renderNova(); }
+  if (v === "definicoes") return renderDefinicoes();
+  if (v === "post") return renderPost(arg);
+}
+
+/* ---------- Login ---------- */
+function renderLogin() {
+  app.innerHTML = `<div class="login"><img src="logo.png" alt="Victum"><h2>Victum Redes</h2>
+  <p class="hint">Entra com a mesma conta do Radar Victum.</p>
+  <label>Email</label><input id="em" type="email" autocomplete="username" value="nunosilva@victum.pt">
+  <label>Palavra-passe</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="btn cu" id="go">Entrar</button>
+  <button class="btn ghost" id="rec">Esqueci a palavra-passe</button></div>`;
+  $("#go").onclick = async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
+    if (error) return toast("Não foi possível entrar: " + error.message, 1);
+    go("agenda");
+  };
+  $("#pw").onkeydown = (e) => e.key === "Enter" && $("#go").click();
+  $("#rec").onclick = async () => {
+    const { error } = await sb.auth.resetPasswordForEmail($("#em").value.trim(), { redirectTo: location.origin });
+    toast(error ? "Erro: " + error.message : "Enviei um email para definires nova palavra-passe.", !!error);
+  };
+}
+
+/* ---------- Agenda ---------- */
+async function loadPosts() {
+  const { data, error } = await sb.from("redes_posts").select("*").order("agendado_para", { ascending: true, nullsFirst: false }).order("created_at", { ascending: false });
+  if (error) throw error;
+  posts = data;
+}
+async function renderAgenda() {
+  shell(`<div class="spin" style="margin:40px auto"></div>`);
+  try { await loadPosts(); } catch (e) { return shell(`<div class="empty">Erro a carregar: ${esc(e.message)}</div>`); }
+  const prox = posts.filter((p) => p.estado !== "publicado");
+  const feitas = posts.filter((p) => p.estado === "publicado").sort((a, b) => new Date(b.publicado_em) - new Date(a.publicado_em));
+  const lista = filtro === "proximas" ? prox : feitas;
+  shell(`<h2>Agenda</h2>
+  <div class="tabs2"><button data-f="proximas" class="${filtro === "proximas" ? "on" : ""}">Por publicar (${prox.length})</button>
+  <button data-f="feitas" class="${filtro === "feitas" ? "on" : ""}">Publicadas (${feitas.length})</button></div>
+  ${lista.length ? lista.map(cardPost).join("") : `<div class="empty">${filtro === "proximas" ? "Nada agendado.<br>Carrega em <b>Nova</b> para preparar uma publicação." : "Ainda não há publicações feitas pela app."}</div>`}`);
+  app.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => { filtro = b.dataset.f; renderAgenda(); }));
+  app.querySelectorAll(".post").forEach((el) => (el.onclick = () => go("post", el.dataset.id)));
+}
+function cardPost(p) {
+  const img = p.imagens[0] ? `<img src="${esc(p.imagens[0])}" loading="lazy">` : `<div class="noimg"></div>`;
+  const redes = p.redes.map((r) => (r === "facebook" ? "FB" : "IG")).join(" + ");
+  const quando = p.estado === "publicado" ? fmt(p.publicado_em) : fmt(p.agendado_para);
+  return `<div class="card post" data-id="${p.id}">${img}<div style="flex:1;min-width:0">
+  <div class="meta"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span><span>${quando}</span><span>${redes}</span>${p.imagens.length > 1 ? `<span>${p.imagens.length} imagens</span>` : ""}</div>
+  <p>${esc(p.titulo ? p.titulo + " — " : "")}${esc(p.legenda)}</p>${p.erro ? `<p style="color:var(--err);font-size:12px;margin-top:4px">${esc(p.erro)}</p>` : ""}</div></div>`;
+}
+
+/* ---------- Ver / editar publicação ---------- */
+async function renderPost(id) {
+  let p = posts.find((x) => x.id === id);
+  if (!p) { const { data } = await sb.from("redes_posts").select("*").eq("id", id).single(); p = data; }
+  const pub = p.estado === "publicado";
+  shell(`<h2>${pub ? "Publicação feita" : "Editar publicação"}</h2>
+  <div class="gallery">${p.imagens.map((u) => `<img src="${esc(u)}">`).join("")}</div>
+  <div class="meta" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span>
+  <span class="hint" style="margin:0">${pub ? "Publicada " + fmt(p.publicado_em) : fmt(p.agendado_para)}</span></div>
+  ${p.erro ? `<div class="card" style="border-color:#4a2a27;margin-top:12px;color:var(--err);font-size:14px">${esc(p.erro)}</div>` : ""}
+  <label>Legenda</label><textarea id="leg" ${pub ? "readonly" : ""} style="min-height:200px">${esc(p.legenda)}</textarea>
+  ${pub ? `${p.fb_post_id ? `<a class="btn" href="https://www.facebook.com/${esc(p.fb_post_id)}" target="_blank">Ver no Facebook</a>` : ""}
+     <a class="btn" href="https://www.instagram.com/victum.pt/" target="_blank">Abrir Instagram</a>` : `
+  <div class="chk" style="margin-top:14px"><label><input type="checkbox" id="fb" ${p.redes.includes("facebook") ? "checked" : ""}>Facebook</label>
+  <label><input type="checkbox" id="ig" ${p.redes.includes("instagram") ? "checked" : ""}>Instagram</label></div>
+  <label>Data e hora</label><input type="datetime-local" id="dt" value="${localDT(p.agendado_para || amanha())}">
+  <button class="btn cu" id="save">Guardar e agendar</button>
+  <button class="btn" id="now">Publicar agora</button>`}
+  <button class="btn red" id="del">Apagar da app</button>
+  <button class="btn ghost" id="back">Voltar</button>`);
+  $("#back").onclick = () => go("agenda");
+  $("#del").onclick = async () => {
+    if (!confirmar(pub ? "Apagar só da app? (no Facebook/Instagram fica publicada)" : "Apagar esta publicação?")) return;
+    await sb.from("redes_posts").delete().eq("id", p.id); toast("Apagada."); go("agenda");
+  };
+  if (pub) return;
+  const val = () => {
+    const redes = [$("#fb").checked && "facebook", $("#ig").checked && "instagram"].filter(Boolean);
+    if (!redes.length) throw new Error("Escolhe pelo menos uma rede.");
+    if (redes.includes("instagram") && !p.imagens.length) throw new Error("O Instagram precisa de imagem.");
+    return { legenda: $("#leg").value, redes, agendado_para: new Date($("#dt").value).toISOString() };
+  };
+  $("#save").onclick = async () => {
+    try {
+      const v = val(); if (new Date(v.agendado_para) < new Date()) throw new Error("A data já passou. Usa “Publicar agora”.");
+      const { error } = await sb.from("redes_posts").update({ ...v, estado: "agendado", erro: null }).eq("id", p.id);
+      if (error) throw error; toast("Agendada para " + fmt(v.agendado_para)); go("agenda");
+    } catch (e) { toast(e.message, 1); }
+  };
+  $("#now").onclick = async () => {
+    try {
+      const v = val(); const { error } = await sb.from("redes_posts").update({ ...v, estado: "rascunho" }).eq("id", p.id);
+      if (error) throw error; await publicarAgora(p.id);
+    } catch (e) { toast(e.message, 1); }
+  };
+}
+function confirmar(m) { return window.confirm(m); }
+async function publicarAgora(id) {
+  const b = busy("A publicar no Facebook e Instagram…");
+  try {
+    const r = await fn("redes-publicar", { id });
+    const x = (r.publicados || [])[0];
+    b.done();
+    if (!x) return toast("Esta publicação já não estava por publicar.", 1);
+    if (x.estado === "erro") toast("Atenção: " + x.erro, 1); else toast("Publicada!");
+    go("agenda");
+  } catch (e) { b.done(); toast(e.message, 1); }
+}
+
+/* ---------- Nova publicação ---------- */
+function renderNova() {
+  if (!draft) {
+    shell(`<h2>Nova publicação</h2><div class="tipos">
+    <button class="tipo" data-t="fotos"><b>📷 Fotos de um trabalho</b><span>Tiras fotos na oficina (antes/depois, peça acabada). A IA escreve a legenda.</span></button>
+    <button class="tipo" data-t="carrossel"><b>🧩 Carrossel técnico</b><span>Dás o tema, a IA escreve os diapositivos e a app desenha-os no estilo Victum.</span></button>
+    <button class="tipo" data-t="texto"><b>✍️ Só texto (Facebook)</b><span>Aviso, horário, novidade sem imagem.</span></button></div>`);
+    app.querySelectorAll(".tipo").forEach((b) => (b.onclick = () => {
+      draft = { tipo: b.dataset.t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", redes: b.dataset.t === "texto" ? ["facebook"] : ["facebook", "instagram"], quando: localDT(amanha()) };
+      renderNova();
+    }));
+    return;
+  }
+  if (draft.tipo === "carrossel") return renderCarrossel();
+  renderFotos();
+}
+
+function blocoFinal() {
+  return `<label>Onde publicar</label>
+  <div class="chk"><label><input type="checkbox" id="fb" ${draft.redes.includes("facebook") ? "checked" : ""}>Facebook</label>
+  <label><input type="checkbox" id="ig" ${draft.redes.includes("instagram") ? "checked" : ""} ${draft.tipo === "texto" ? "disabled" : ""}>Instagram</label></div>
+  <label>Data e hora</label><input type="datetime-local" id="dt" value="${draft.quando}">
+  <button class="btn cu" id="agendar">Agendar</button>
+  <div class="row"><button class="btn" id="agora">Publicar agora</button><button class="btn ghost" id="rasc">Guardar rascunho</button></div>
+  <button class="btn ghost" id="cancel" style="color:var(--tx2)">Cancelar</button>`;
+}
+function ligarFinal(getImagens) {
+  const sync = () => { draft.redes = [$("#fb").checked && "facebook", $("#ig").checked && "instagram"].filter(Boolean); draft.quando = $("#dt").value; };
+  $("#fb").onchange = $("#ig").onchange = $("#dt").onchange = sync;
+  $("#cancel").onclick = () => { if (confirmar("Descartar esta publicação?")) go("nova"); };
+  const gravar = async (modo) => {
+    sync();
+    try {
+      if (!draft.redes.length) throw new Error("Escolhe pelo menos uma rede.");
+      if (!draft.legenda.trim()) throw new Error("Falta a legenda.");
+      const quando = new Date(draft.quando);
+      if (modo === "agendado" && quando < new Date()) throw new Error("Essa hora já passou. Escolhe outra ou usa “Publicar agora”.");
+      const imagens = await getImagens();
+      if (draft.redes.includes("instagram") && !imagens.length) throw new Error("O Instagram precisa de pelo menos uma imagem.");
+      const row = { tipo: draft.tipo, titulo: draft.tema || null, legenda: draft.legenda, imagens, redes: draft.redes, agendado_para: quando.toISOString(), estado: modo === "agendado" ? "agendado" : "rascunho" };
+      const { data, error } = await sb.from("redes_posts").insert(row).select().single();
+      if (error) throw error;
+      draft = null;
+      if (modo === "agora") return publicarAgora(data.id);
+      toast(modo === "agendado" ? "Agendada para " + fmt(row.agendado_para) : "Rascunho guardado.");
+      go("agenda");
+    } catch (e) { toast(e.message, 1); }
+  };
+  $("#agendar").onclick = () => gravar("agendado");
+  $("#agora").onclick = () => { if (confirmar("Publicar já no " + draft.redes.join(" e ") + "?")) gravar("agora"); };
+  $("#rasc").onclick = () => gravar("rascunho");
+}
+
+/* --- Fotos --- */
+function renderFotos() {
+  const t = draft.tipo === "texto";
+  shell(`<h2>${t ? "Publicação de texto" : "Fotos de um trabalho"}</h2>
+  ${t ? "" : `<label>Fotos (até 10, pela ordem em que aparecem)</label>
+  <select id="corte"><option value="cortar">Cortar ao formato vertical 4:5 (recomendado)</option><option value="fundo">Mostrar a foto inteira com fundo Victum</option><option value="quadrado">Quadrado 1:1</option></select>
+  <div class="thumbs" id="th"></div><input type="file" id="file" accept="image/*" multiple hidden>`}
+  <label>O que é este trabalho? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Reconstrução de olhal de cilindro de retroescavadora, enchimento com soldadura e maquinação no torno.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:200px" placeholder="Escreve aqui ou usa a IA">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  if (!t) {
+    $("#corte").value = draft.corte;
+    $("#corte").onchange = (e) => { draft.corte = e.target.value; toast("O formato aplica-se às próximas fotos que juntares."); };
+    $("#file").onchange = (e) => { addFotos([...e.target.files]); e.target.value = ""; };
+    drawThumbs();
+  }
+  $("#ia").onclick = async () => {
+    if (draft.imgs.some((i) => !i.url)) return toast("Espera que as fotos acabem de carregar.", 1);
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      const r = await fn("redes-ia", { acao: "legenda", notas: draft.notas, imagens: draft.imgs.map((i) => i.url), atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda; b.done();
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  ligarFinal(async () => {
+    if (draft.imgs.some((i) => !i.url)) throw new Error("Espera que as fotos acabem de carregar.");
+    return draft.imgs.map((i) => i.url);
+  });
+}
+function drawThumbs() {
+  const th = $("#th"); if (!th) return;
+  th.innerHTML = draft.imgs.map((im, i) => `<div class="th"><img src="${im.prev}"><span class="n">${i + 1}</span>${im.url ? "" : `<div class="ld">a carregar…</div>`}
+    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
+    (draft.imgs.length < 10 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div>` : "");
+  const a = $("#addf"); if (a) a.onclick = () => $("#file").click();
+  th.querySelectorAll(".ctl button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.imgs;
+    if (b.dataset.a === "x") L.splice(i, 1);
+    if (b.dataset.a === "l" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.a === "r" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    drawThumbs();
+  }));
+}
+function loadImg(src) { return new Promise((ok, ko) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = ko; im.src = src; }); }
+async function prepararFoto(file, corte) {
+  const im = await loadImg(URL.createObjectURL(file));
+  const W = 1080, H = corte === "quadrado" ? 1080 : 1350;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+  if (corte === "fundo") {
+    const s = Math.min(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+    x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  } else {
+    const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s;
+    x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  return c;
+}
+async function upload(canvas) {
+  const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+  const d = new Date(), path = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.jpg`;
+  const { error } = await sb.storage.from("redes").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) throw error;
+  return sb.storage.from("redes").getPublicUrl(path).data.publicUrl;
+}
+async function addFotos(files) {
+  for (const f of files.slice(0, 10 - draft.imgs.length)) {
+    const item = { prev: URL.createObjectURL(f), url: null };
+    draft.imgs.push(item); drawThumbs();
+    try { const c = await prepararFoto(f, draft.corte); item.prev = c.toDataURL("image/jpeg", 0.6); item.url = await upload(c); }
+    catch (e) { draft.imgs.splice(draft.imgs.indexOf(item), 1); toast("Erro a carregar foto: " + e.message, 1); }
+    drawThumbs();
+  }
+}
+
+/* --- Carrossel --- */
+function renderCarrossel() {
+  shell(`<h2>Carrossel técnico</h2>
+  <label>Tema</label><input id="tema" value="${esc(draft.tema)}" placeholder="Ex.: 5 sinais de que um cilindro hidráulico precisa de reparação">
+  <label>Notas (opcional)</label><textarea id="notas" placeholder="O que queres que diga, a tua experiência, exemplos…">${esc(draft.notas)}</textarea>
+  <label>Foto de fundo da capa (opcional, mas recomendado)</label>
+  <div class="row"><button class="btn" id="capaBtn" style="margin:0">${draft.capa ? "Trocar foto" : "Escolher foto"}</button>${draft.capa ? `<button class="btn ghost" id="capaX" style="margin:0">Tirar</button>` : ""}</div>
+  <input type="file" id="capaF" accept="image/*" hidden>
+  <button class="btn cu" id="ia">✨ Criar carrossel com IA</button>
+  <div id="slides" style="margin-top:16px"></div>
+  <button class="btn ghost" id="addS">+ Juntar diapositivo</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#tema").oninput = (e) => (draft.tema = e.target.value);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#capaBtn").onclick = () => $("#capaF").click();
+  if ($("#capaX")) $("#capaX").onclick = () => { draft.capa = null; renderCarrossel(); };
+  $("#capaF").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; draft.capa = await loadImg(URL.createObjectURL(f)); renderCarrossel(); };
+  $("#addS").onclick = () => {
+    const fim = draft.slides.length && draft.slides[draft.slides.length - 1].tipo === "final";
+    draft.slides.splice(fim ? draft.slides.length - 1 : draft.slides.length, 0, { tipo: draft.slides.length ? "ponto" : "capa", titulo: "Título", texto: "Texto" });
+    drawSlides();
+  };
+  $("#ia").onclick = async () => {
+    if (!draft.tema.trim()) return toast("Escreve primeiro o tema.", 1);
+    const b = busy("A IA está a preparar o carrossel…");
+    try {
+      const r = await fn("redes-ia", { acao: "carrossel", tema: draft.tema, notas: draft.notas });
+      draft.slides = r.slides || []; draft.legenda = r.legenda || draft.legenda; $("#leg").value = draft.legenda;
+      b.done(); drawSlides();
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  drawSlides();
+  ligarFinal(async () => {
+    if (!draft.slides.length) throw new Error("O carrossel não tem diapositivos.");
+    const b = busy("A preparar as imagens…");
+    try {
+      await fontes();
+      const urls = [];
+      for (let i = 0; i < draft.slides.length; i++) {
+        b.set(`A enviar imagem ${i + 1} de ${draft.slides.length}…`);
+        const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+        desenhar(c, draft.slides[i], i, draft.slides.length); urls.push(await upload(c));
+      }
+      b.done(); return urls;
+    } catch (e) { b.done(); throw e; }
+  });
+}
+let fontsOk = null;
+function fontes() { return fontsOk ||= Promise.all(["400", "600", "700", "800"].map((w) => document.fonts.load(`${w} 40px Inter`))).then(() => LOGO.decode().catch(() => {})); }
+function drawSlides() {
+  const box = $("#slides"); if (!box) return;
+  box.innerHTML = draft.slides.map((s, i) => `<div class="slide"><div class="hd"><span>${i + 1}. ${s.tipo === "capa" ? "Capa" : s.tipo === "final" ? "Final" : "Ponto"}</span>
+    <span><button data-a="u" data-i="${i}">↑</button><button data-a="d" data-i="${i}">↓</button><button data-a="x" data-i="${i}">✕</button></span></div>
+    <canvas width="1080" height="1350" data-i="${i}"></canvas>
+    <input data-k="titulo" data-i="${i}" value="${esc(s.titulo)}"><textarea data-k="texto" data-i="${i}">${esc(s.texto)}</textarea></div>`).join("");
+  fontes().then(() => box.querySelectorAll("canvas").forEach((c) => desenhar(c, draft.slides[+c.dataset.i], +c.dataset.i, draft.slides.length)));
+  box.querySelectorAll("[data-k]").forEach((el) => (el.oninput = () => {
+    const i = +el.dataset.i; draft.slides[i][el.dataset.k] = el.value;
+    desenhar(box.querySelector(`canvas[data-i="${i}"]`), draft.slides[i], i, draft.slides.length);
+  }));
+  box.querySelectorAll(".hd button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.slides;
+    if (b.dataset.a === "x") L.splice(i, 1);
+    if (b.dataset.a === "u" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.a === "d" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    drawSlides();
+  }));
+}
+function linhas(x, txt, max) {
+  const out = [];
+  for (const par of String(txt || "").split("\n")) {
+    let l = "";
+    for (const w of par.split(/\s+/)) { const t = l ? l + " " + w : w; if (x.measureText(t).width > max && l) { out.push(l); l = w; } else l = t; }
+    out.push(l);
+  }
+  return out;
+}
+function bloco(x, txt, font, size, lh, color, X, Y, max) {
+  x.font = `${font} ${size}px Inter`; x.fillStyle = color;
+  const L = linhas(x, txt, max); L.forEach((l, i) => x.fillText(l, X, Y + i * size * lh)); return Y + L.length * size * lh;
+}
+function desenhar(c, s, i, n) {
+  const x = c.getContext("2d"), W = 1080, H = 1350, M = 72, max = W - 2 * M;
+  x.textBaseline = "top"; x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+  if (s.tipo === "capa" && draft.capa) {
+    const im = draft.capa, k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+    x.drawImage(im, (W - w) / 2, (H - h) * 0.62, w, h);
+    const g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "rgba(18,21,26,.35)"); g.addColorStop(.45, "rgba(18,21,26,.6)"); g.addColorStop(.78, "#12151a"); g.addColorStop(1, "#12151a");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
+  // topo
+  if (LOGO.complete && LOGO.naturalWidth) x.drawImage(LOGO, M, 48, 56, 56 * LOGO.naturalHeight / LOGO.naturalWidth);
+  x.font = "600 24px Inter"; x.fillStyle = "#9aa3ad"; x.letterSpacing = "4px";
+  x.textAlign = "center"; x.fillText("VICTUM", W / 2, 64); x.textAlign = "right"; x.fillText(`${i + 1}/${n}`, W - M, 64); x.textAlign = "left"; x.letterSpacing = "0px";
+  // conteúdo
+  if (s.tipo === "capa") {
+    x.font = "800 84px Inter"; const tl = linhas(x, s.titulo, max).length;
+    x.font = "400 44px Inter"; const sl = s.texto ? linhas(x, s.texto, max).length : 0;
+    let y = H - 200 - tl * 84 * 1.08 - sl * 44 * 1.45 - (sl ? 30 : 0);
+    x.fillStyle = "#c97a3d"; x.fillRect(M, y - 40, 90, 8);
+    y = bloco(x, s.titulo, "800", 84, 1.08, "#f2f4f5", M, y, max);
+    if (s.texto) bloco(x, s.texto, "400", 44, 1.45, "#c9d0d6", M, y + 30, max);
+  } else if (s.tipo === "final") {
+    let y = 360;
+    y = bloco(x, s.titulo, "800", 80, 1.08, "#f2f4f5", M, y, max);
+    y = bloco(x, s.texto, "400", 44, 1.45, "#c9d0d6", M, y + 34, max);
+    x.font = "800 72px Inter"; x.fillStyle = "#c97a3d"; x.fillText("victum.pt", M, y + 70);
+    x.font = "italic 400 36px Inter"; x.fillStyle = "#9aa3ad"; x.fillText("O seu problema, o nosso propósito.", M, y + 170);
+  } else {
+    const num = draft.slides.slice(0, i + 1).filter((z) => z.tipo === "ponto").length;
+    x.font = "800 240px Inter"; x.fillStyle = "#c97a3d"; x.fillText(String(num).padStart(2, "0"), M - 8, 250);
+    let y = bloco(x, s.titulo, "700", 72, 1.1, "#f2f4f5", M, 540, max);
+    bloco(x, s.texto, "400", 44, 1.45, "#c9d0d6", M, y + 30, max);
+  }
+  // rodapé
+  x.font = "400 26px Inter"; x.fillStyle = "#9aa3ad"; x.fillText("victum.pt", M, H - 84);
+  x.textAlign = "right"; x.fillText("Vila Verde · Braga", W - M, H - 84); x.textAlign = "left";
+  x.fillStyle = "#c97a3d"; x.fillRect(0, H - 10, W, 10);
+}
+
+/* ---------- Definições ---------- */
+async function renderDefinicoes() {
+  shell(`<div class="spin" style="margin:40px auto"></div>`);
+  let st = {}; try { st = await fn("redes-config", { acao: "estado" }); } catch (e) { st = { erro: e.message }; }
+  const { data: u } = await sb.auth.getUser();
+  shell(`<h2>Definições</h2>
+  <div class="card">
+    <div class="stat"><span>Facebook</span>${st.pagina ? `<span class="ok">✓ ${esc(st.pagina)}</span>` : `<span class="no">Por ligar</span>`}</div>
+    <div class="stat"><span>Instagram</span>${st.instagram ? `<span class="ok">✓ @${esc(st.instagram)}</span>` : `<span class="no">Por ligar</span>`}</div>
+    <div class="stat"><span>IA (Claude)</span>${st.claude ? `<span class="ok">✓ Ativa</span>` : `<span class="no">Por ligar</span>`}</div>
+    ${st.meta_erro ? `<p class="hint" style="color:var(--err)">${esc(st.meta_erro)}</p>` : ""}
+  </div>
+  <h3>Ligar Facebook e Instagram</h3>
+  <details ${st.pagina ? "" : "open"}><summary>Como obter o token</summary><ol>
+    <li>Abre <a href="https://developers.facebook.com/tools/explorer/" target="_blank">Graph API Explorer</a> (com a tua conta do Facebook).</li>
+    <li>Em “Meta App” escolhe a app Victum Redes.</li>
+    <li>Em “User or Page” escolhe <b>Get Page Access Token</b> → página Victum.</li>
+    <li>Em Permissions junta: pages_show_list, pages_read_engagement, pages_manage_posts, instagram_basic, instagram_content_publish, business_management.</li>
+    <li>Carrega em <b>Generate Access Token</b>, aceita, e copia o token para aqui.</li>
+    <li>Para o token não expirar, cola também o App ID e App Secret (Definições da app → Básico).</li>
+  </ol></details>
+  <label>Token</label><textarea id="tok" style="min-height:80px" placeholder="EAA…"></textarea>
+  <div class="row"><div><label>App ID</label><input id="aid" inputmode="numeric"></div><div><label>App Secret</label><input id="asec" type="password"></div></div>
+  <button class="btn cu" id="meta">Ligar</button>
+  <h3>IA para textos (Claude)</h3>
+  <p class="hint">Cria uma chave em <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> (Settings → API Keys) e carrega alguns euros de crédito. Cada legenda custa cerca de 1 cêntimo.</p>
+  <label>Chave</label><input id="ak" type="password" placeholder="sk-ant-…">
+  <button class="btn cu" id="claude">Guardar chave</button>
+  <h3>Conta</h3><p class="hint">Sessão: ${esc(u?.user?.email)}</p>
+  <button class="btn" id="install" style="display:${window._bip ? "flex" : "none"}">Instalar no telemóvel</button>
+  <button class="btn ghost" id="out">Sair</button>`);
+  $("#meta").onclick = async () => {
+    const b = busy("A ligar ao Facebook…");
+    try {
+      const r = await fn("redes-config", { acao: "meta", token: $("#tok").value, app_id: $("#aid").value, app_secret: $("#asec").value });
+      b.done(); toast(`Ligado: ${r.pagina}${r.instagram ? " + @" + r.instagram : ""}`); renderDefinicoes();
+    } catch (e) { b.done(); toast(e.message, 1); }
+  };
+  $("#claude").onclick = async () => {
+    try { await fn("redes-config", { acao: "claude", chave: $("#ak").value }); toast("Chave guardada."); renderDefinicoes(); } catch (e) { toast(e.message, 1); }
+  };
+  $("#install").onclick = () => window._bip && window._bip.prompt();
+  $("#out").onclick = async () => { await sb.auth.signOut(); renderLogin(); };
+}
+
+/* ---------- Arranque ---------- */
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window._bip = e; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+sb.auth.onAuthStateChange((ev) => {
+  if (ev === "PASSWORD_RECOVERY") {
+    const np = prompt("Nova palavra-passe:");
+    if (np) sb.auth.updateUser({ password: np }).then(({ error }) => toast(error ? error.message : "Palavra-passe alterada.", !!error));
+  }
+});
+sb.auth.getSession().then(({ data }) => (data.session ? go("agenda") : renderLogin()));
+</script>
+</body>
+</html>
