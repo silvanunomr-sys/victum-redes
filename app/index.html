@@ -49,7 +49,7 @@ nav .plus{background:var(--cu);color:#fff;border-radius:14px;margin:0 6px;flex:.
 .th{position:relative;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--bg3)}
 .th img{width:100%;height:100%;object-fit:cover}
 .th .ctl{position:absolute;bottom:4px;left:4px;right:4px;display:flex;justify-content:space-between}
-.th .ctl button{background:rgba(0,0,0,.65);border:0;color:#fff;border-radius:8px;width:30px;height:30px;font-size:15px}
+.th .ctl button{background:rgba(0,0,0,.65);border:0;color:#fff;border-radius:8px;width:26px;height:30px;font-size:14px;padding:0}
 .th .n{position:absolute;top:4px;left:6px;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
 .th .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);font-size:12px}
 .add{aspect-ratio:4/5;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--tx2);font-size:13px;gap:4px;cursor:pointer}
@@ -77,6 +77,9 @@ nav .plus{background:var(--cu);color:#fff;border-radius:14px;margin:0 6px;flex:.
 .tabs2{display:flex;gap:6px;margin-bottom:14px}.tabs2 button{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--tx2);border-radius:10px;padding:10px;font:inherit;font-weight:600;font-size:14px}
 .tabs2 button.on{border-color:var(--cu);color:var(--cu)}
 .empty{text-align:center;color:var(--tx2);padding:40px 10px;line-height:1.6}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:20px;padding:9px 13px;font:inherit;font-size:14px}
 details{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
 details summary{font-weight:700;cursor:pointer}
 details ol{padding-left:20px;margin-top:10px;font-size:14px;line-height:1.6;color:var(--tx2)}
@@ -180,11 +183,11 @@ async function renderAgenda() {
   app.querySelectorAll(".post").forEach((el) => (el.onclick = () => go("post", el.dataset.id)));
 }
 function cardPost(p) {
-  const img = p.imagens[0] ? `<img src="${esc(p.imagens[0])}" loading="lazy">` : `<div class="noimg"></div>`;
+  const img = p.imagens[0] ? `<img src="${esc(p.imagens[0])}" loading="lazy">` : p.video ? `<video src="${esc(p.video)}#t=0.5" muted playsinline preload="metadata" style="width:72px;height:90px;border-radius:10px;object-fit:cover;flex:none"></video>` : `<div class="noimg"></div>`;
   const redes = p.redes.map((r) => (r === "facebook" ? "FB" : "IG")).join(" + ");
   const quando = p.estado === "publicado" ? fmt(p.publicado_em) : fmt(p.agendado_para);
   return `<div class="card post" data-id="${p.id}">${img}<div style="flex:1;min-width:0">
-  <div class="meta"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span><span>${quando}</span><span>${redes}</span>${p.imagens.length > 1 ? `<span>${p.imagens.length} imagens</span>` : ""}</div>
+  <div class="meta"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span><span>${quando}</span><span>${redes}</span>${p.video ? "<span>🎬 vídeo</span>" : ""}${!p.video && p.imagens.length > 1 ? `<span>${p.imagens.length} imagens</span>` : ""}</div>
   <p>${esc(p.titulo ? p.titulo + " — " : "")}${esc(p.legenda)}</p>${p.erro ? `<p style="color:var(--err);font-size:12px;margin-top:4px">${esc(p.erro)}</p>` : ""}</div></div>`;
 }
 
@@ -194,7 +197,7 @@ async function renderPost(id) {
   if (!p) { const { data } = await sb.from("redes_posts").select("*").eq("id", id).single(); p = data; }
   const pub = p.estado === "publicado";
   shell(`<h2>${pub ? "Publicação feita" : "Editar publicação"}</h2>
-  <div class="gallery">${p.imagens.map((u) => `<img src="${esc(u)}">`).join("")}</div>
+  ${p.video ? `<video src="${esc(p.video)}" controls playsinline style="width:100%;max-height:70vh;border-radius:12px;background:#000"></video>` : `<div class="gallery">${p.imagens.map((u) => `<img src="${esc(u)}">`).join("")}</div>`}
   <div class="meta" style="margin-top:12px;display:flex;gap:8px;align-items:center"><span class="badge b-${p.estado}">${ESTADO[p.estado]}</span>
   <span class="hint" style="margin:0">${pub ? "Publicada " + fmt(p.publicado_em) : fmt(p.agendado_para)}</span></div>
   ${p.erro ? `<div class="card" style="border-color:#4a2a27;margin-top:12px;color:var(--err);font-size:14px">${esc(p.erro)}</div>` : ""}
@@ -217,7 +220,7 @@ async function renderPost(id) {
   const val = () => {
     const redes = [$("#fb").checked && "facebook", $("#ig").checked && "instagram"].filter(Boolean);
     if (!redes.length) throw new Error("Escolhe pelo menos uma rede.");
-    if (redes.includes("instagram") && !p.imagens.length) throw new Error("O Instagram precisa de imagem.");
+    if (redes.includes("instagram") && !p.imagens.length && !p.video) throw new Error("O Instagram precisa de imagem.");
     return { legenda: $("#leg").value, redes, agendado_para: new Date($("#dt").value).toISOString() };
   };
   $("#save").onclick = async () => {
@@ -252,15 +255,21 @@ function renderNova() {
   if (!draft) {
     shell(`<h2>Nova publicação</h2><div class="tipos">
     <button class="tipo" data-t="fotos"><b>📷 Fotos de um trabalho</b><span>Tiras fotos na oficina (antes/depois, peça acabada). A IA escreve a legenda.</span></button>
+    <button class="tipo" data-t="antes_depois"><b>↔️ Antes e depois</b><span>Duas fotos, a app monta com as etiquetas ANTES / DEPOIS e o logótipo.</span></button>
+    <button class="tipo" data-t="video"><b>🎬 Vídeo / Reel</b><span>Carregas um vídeo da oficina: cortas, juntas logótipo e texto. Sai como Reel.</span></button>
+    <button class="tipo" data-t="reel"><b>🎞️ Reel automático com fotos</b><span>Escolhes 3 a 8 fotos, a IA escreve os textos e a app monta o vídeo.</span></button>
     <button class="tipo" data-t="carrossel"><b>🧩 Carrossel técnico</b><span>Dás o tema, a IA escreve os diapositivos e a app desenha-os no estilo Victum.</span></button>
     <button class="tipo" data-t="texto"><b>✍️ Só texto (Facebook)</b><span>Aviso, horário, novidade sem imagem.</span></button></div>`);
     app.querySelectorAll(".tipo").forEach((b) => (b.onclick = () => {
-      draft = { tipo: b.dataset.t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", redes: b.dataset.t === "texto" ? ["facebook"] : ["facebook", "instagram"], quando: localDT(amanha()) };
+      draft = { tipo: b.dataset.t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", antes: null, depois: null, ad: "empilhado", textos: [], v: null, redes: b.dataset.t === "texto" ? ["facebook"] : ["facebook", "instagram"], quando: localDT(amanha()) };
       renderNova();
     }));
     return;
   }
   if (draft.tipo === "carrossel") return renderCarrossel();
+  if (draft.tipo === "antes_depois") return renderAD();
+  if (draft.tipo === "video") return renderVideo();
+  if (draft.tipo === "reel") return renderReel();
   renderFotos();
 }
 
@@ -284,9 +293,10 @@ function ligarFinal(getImagens) {
       if (!draft.legenda.trim()) throw new Error("Falta a legenda.");
       const quando = new Date(draft.quando);
       if (modo === "agendado" && quando < new Date()) throw new Error("Essa hora já passou. Escolhe outra ou usa “Publicar agora”.");
-      const imagens = await getImagens();
-      if (draft.redes.includes("instagram") && !imagens.length) throw new Error("O Instagram precisa de pelo menos uma imagem.");
-      const row = { tipo: draft.tipo, titulo: draft.tema || null, legenda: draft.legenda, imagens, redes: draft.redes, agendado_para: quando.toISOString(), estado: modo === "agendado" ? "agendado" : "rascunho" };
+      const g = await getImagens();
+      const imagens = Array.isArray(g) ? g : g.imagens, video = Array.isArray(g) ? null : g.video;
+      if (draft.redes.includes("instagram") && !imagens.length && !video) throw new Error("O Instagram precisa de pelo menos uma imagem.");
+      const row = { tipo: draft.tipo, titulo: draft.tema || null, legenda: draft.legenda, imagens, video, redes: draft.redes, agendado_para: quando.toISOString(), estado: modo === "agendado" ? "agendado" : "rascunho" };
       const { data, error } = await sb.from("redes_posts").insert(row).select().single();
       if (error) throw error;
       draft = null;
@@ -336,11 +346,19 @@ function renderFotos() {
 function drawThumbs() {
   const th = $("#th"); if (!th) return;
   th.innerHTML = draft.imgs.map((im, i) => `<div class="th"><img src="${im.prev}"><span class="n">${i + 1}</span>${im.url ? "" : `<div class="ld">a carregar…</div>`}
-    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
-    (draft.imgs.length < 10 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div>` : "");
+    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="ia" data-i="${i}">✨</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
+    (draft.imgs.length < 10 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div><div class="add" id="criaf"><b>✨</b>Criar imagem com IA</div>` : "");
   const a = $("#addf"); if (a) a.onclick = () => $("#file").click();
+  const cr = $("#criaf"); if (cr) cr.onclick = async () => {
+    const url = await criarImagemIA(draft.notas);
+    if (url) { draft.imgs.push({ prev: url, url }); drawThumbs(); }
+  };
   th.querySelectorAll(".ctl button").forEach((b) => (b.onclick = () => {
     const i = +b.dataset.i, L = draft.imgs;
+    if (b.dataset.a === "ia") {
+      if (!L[i].url) return toast("Espera que a foto acabe de carregar.", 1);
+      return editarFotoIA(L[i].url).then((u) => { if (u) { L[i].url = u; L[i].prev = u; drawThumbs(); } });
+    }
     if (b.dataset.a === "x") L.splice(i, 1);
     if (b.dataset.a === "l" && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
     if (b.dataset.a === "r" && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
@@ -387,6 +405,7 @@ function renderCarrossel() {
   <label>Foto de fundo da capa (opcional, mas recomendado)</label>
   <div class="row"><button class="btn" id="capaBtn" style="margin:0">${draft.capa ? "Trocar foto" : "Escolher foto"}</button>${draft.capa ? `<button class="btn ghost" id="capaX" style="margin:0">Tirar</button>` : ""}</div>
   <input type="file" id="capaF" accept="image/*" hidden>
+  <button class="btn ghost" id="capaIA">✨ Criar foto de capa com IA</button>
   <button class="btn cu" id="ia">✨ Criar carrossel com IA</button>
   <div id="slides" style="margin-top:16px"></div>
   <button class="btn ghost" id="addS">+ Juntar diapositivo</button>
@@ -396,6 +415,10 @@ function renderCarrossel() {
   $("#notas").oninput = (e) => (draft.notas = e.target.value);
   $("#leg").oninput = (e) => (draft.legenda = e.target.value);
   $("#capaBtn").onclick = () => $("#capaF").click();
+  $("#capaIA").onclick = async () => {
+    const url = await criarImagemIA(draft.tema ? "Fotografia de fundo para a capa de um carrossel sobre: " + draft.tema : "");
+    if (url) { draft.capa = await loadImg(url); renderCarrossel(); }
+  };
   if ($("#capaX")) $("#capaX").onclick = () => { draft.capa = null; renderCarrossel(); };
   $("#capaF").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; draft.capa = await loadImg(URL.createObjectURL(f)); renderCarrossel(); };
   $("#addS").onclick = () => {
@@ -502,6 +525,483 @@ function desenhar(c, s, i, n) {
   x.fillStyle = "#c97a3d"; x.fillRect(0, H - 10, W, 10);
 }
 
+/* ---------- Janela (modal) ---------- */
+function modal(html) {
+  const o = document.createElement("div"); o.className = "sheet-bg";
+  o.innerHTML = `<div class="sheet">${html}</div>`;
+  document.body.appendChild(o);
+  return { el: o.firstChild, close: () => o.remove() };
+}
+
+/* ---------- IA: editar, criar e animar fotos (Google Gemini) ---------- */
+const PRESETS = [
+  ["Limpar o fundo", "Limpa e arruma o fundo da oficina atrás da peça (tira desarrumação, papéis, lixo, cabos soltos), mantendo um ambiente de oficina real."],
+  ["Fundo neutro", "Substitui o fundo por um fundo neutro escuro e liso, tipo estúdio, com uma luz suave na peça."],
+  ["Melhorar luz", "Melhora a luz, o contraste e a nitidez da fotografia, com cores naturais e sem aspeto artificial."],
+  ["Em cima de bancada", "Coloca a peça em cima de uma bancada de oficina limpa, em aço, com luz lateral suave."],
+];
+function editarFotoIA(url) {
+  return new Promise((done) => {
+    const m = modal(`<h2>Editar com IA</h2>
+      <img id="mImg" src="${esc(url)}" style="width:100%;border-radius:12px;max-height:45vh;object-fit:contain;background:#000">
+      <p class="hint">A IA só mexe no fundo, na luz e no enquadramento. A peça fica igual — mas confirma sempre o resultado.</p>
+      <div class="chips">${PRESETS.map((p, i) => `<button data-p="${i}">${p[0]}</button>`).join("")}</div>
+      <label>Ou escreve o que queres</label><textarea id="mTxt" style="min-height:70px" placeholder="Ex.: tira o carrinho de ferramentas do lado esquerdo"></textarea>
+      <button class="btn cu" id="mGo">✨ Aplicar</button>
+      <div id="mRes" style="display:none"><div class="row"><button class="btn cu" id="mUse">Usar esta</button><button class="btn" id="mOrig">Ver original</button></div></div>
+      <button class="btn ghost" id="mAnim">🎬 Animar esta foto (vídeo 8 s, ≈1 €)</button>
+      <button class="btn ghost" id="mX" style="color:var(--tx2)">Fechar</button>`);
+    let novo = null;
+    m.el.querySelectorAll(".chips button").forEach((b) => (b.onclick = () => { $("#mTxt").value = PRESETS[+b.dataset.p][1]; }));
+    $("#mX").onclick = () => { m.close(); done(null); };
+    $("#mGo").onclick = async () => {
+      if (!$("#mTxt").value.trim()) return toast("Escolhe uma opção ou escreve o que queres.", 1);
+      const b = busy("A IA está a editar a foto… (10–30 s)");
+      try {
+        const r = await fn("redes-ia", { acao: "editar_imagem", url, instrucao: $("#mTxt").value });
+        novo = r.url; $("#mImg").src = novo; $("#mRes").style.display = "block"; $("#mGo").textContent = "✨ Tentar outra vez";
+      } catch (e) { toast(e.message, 1); }
+      b.done();
+    };
+    $("#mOrig").onclick = () => { const o = $("#mImg").src === url; $("#mImg").src = o ? novo : url; $("#mOrig").textContent = o ? "Ver original" : "Ver editada"; };
+    $("#mUse").onclick = () => { m.close(); done(novo); };
+    $("#mAnim").onclick = async () => { m.close(); done(null); await animarFoto(novo || url); };
+  });
+}
+function criarImagemIA(sugestao) {
+  return new Promise((done) => {
+    const m = modal(`<h2>Criar imagem com IA</h2>
+      <p class="hint">Bom para capas e ilustrações. Para mostrar trabalhos feitos, usa sempre fotos reais.</p>
+      <label>Descreve a imagem</label><textarea id="mTxt" placeholder="Ex.: Torno mecânico numa oficina, apara de aço a sair da ferramenta, luz de fim de tarde">${esc(sugestao || "")}</textarea>
+      <label>Formato</label><select id="mFmt"><option value="4:5">Vertical 4:5 (feed)</option><option value="1:1">Quadrado</option><option value="9:16">Vertical 9:16 (Reel/Story)</option></select>
+      <button class="btn cu" id="mGo">✨ Criar</button>
+      <img id="mImg" style="display:none;width:100%;border-radius:12px;margin-top:12px">
+      <button class="btn cu" id="mUse" style="display:none">Usar esta</button>
+      <button class="btn ghost" id="mX" style="color:var(--tx2)">Fechar</button>`);
+    let url = null;
+    $("#mX").onclick = () => { m.close(); done(null); };
+    $("#mGo").onclick = async () => {
+      if (!$("#mTxt").value.trim()) return toast("Descreve a imagem.", 1);
+      const b = busy("A IA está a criar a imagem… (10–30 s)");
+      try {
+        const r = await fn("redes-ia", { acao: "criar_imagem", instrucao: $("#mTxt").value, formato: $("#mFmt").value });
+        url = r.url; $("#mImg").src = url; $("#mImg").style.display = "block"; $("#mUse").style.display = "flex"; $("#mGo").textContent = "✨ Criar outra";
+      } catch (e) { toast(e.message, 1); }
+      b.done();
+    };
+    $("#mUse").onclick = () => { m.close(); done(url); };
+  });
+}
+async function animarFoto(url) {
+  const instr = prompt("Como queres o movimento? (deixa vazio para um movimento de câmara suave)", "") ?? null;
+  if (instr === null) return;
+  if (!confirmar("Criar vídeo animado de 8 s com IA? Custa cerca de 1 € e demora 1 a 4 minutos.")) return;
+  const b = busy("A pedir o vídeo à IA…");
+  try {
+    const { operacao } = await fn("redes-ia", { acao: "animar", url, instrucao: instr });
+    for (let i = 0; i < 60; i++) {
+      b.set(`A IA está a criar o vídeo… ${i * 10} s (pode demorar até 4 min, não feches a app)`);
+      await new Promise((r) => setTimeout(r, 10000));
+      const r = await fn("redes-ia", { acao: "animar_estado", operacao });
+      if (r.pronto) {
+        b.done();
+        draft = novoDraft("video"); draft.notas = (draft.notas || "");
+        draft.v = { src: r.url, file: null, dur: 8, ini: 0, fim: 8, texto: "", logo: true, final: true, enq: "preencher" };
+        view = "nova"; return renderVideo();
+      }
+    }
+    throw new Error("O vídeo está a demorar demasiado. Tenta outra vez mais tarde.");
+  } catch (e) { b.done(); toast(e.message, 1); }
+}
+function novoDraft(t) {
+  return { tipo: t, imgs: [], notas: "", legenda: "", tema: "", slides: [], capa: null, corte: "cortar", antes: null, depois: null, ad: "empilhado", textos: [], v: null, redes: ["facebook", "instagram"], quando: localDT(amanha()) };
+}
+
+/* ---------- Antes e depois ---------- */
+function renderAD() {
+  shell(`<h2>Antes e depois</h2>
+  <div class="row">
+    <div><label>ANTES</label><div class="add" id="slotA" style="aspect-ratio:4/5;overflow:hidden">${draft.antes ? `<img src="${draft.antes.prev}" style="width:100%;height:100%;object-fit:cover">` : "<b>+</b>Foto antes"}</div>
+      ${draft.antes?.url ? `<button class="btn ghost" data-ia="antes" style="padding:8px;font-size:13px">✨ Editar com IA</button>` : ""}</div>
+    <div><label>DEPOIS</label><div class="add" id="slotD" style="aspect-ratio:4/5;overflow:hidden">${draft.depois ? `<img src="${draft.depois.prev}" style="width:100%;height:100%;object-fit:cover">` : "<b>+</b>Foto depois"}</div>
+      ${draft.depois?.url ? `<button class="btn ghost" data-ia="depois" style="padding:8px;font-size:13px">✨ Editar com IA</button>` : ""}</div>
+  </div>
+  <input type="file" id="fA" accept="image/*" hidden><input type="file" id="fD" accept="image/*" hidden>
+  <label>Montagem</label><select id="lay"><option value="empilhado">Uma imagem: antes em cima, depois em baixo</option><option value="lado">Uma imagem: lado a lado</option><option value="carrossel">Duas imagens (desliza para ver o depois)</option></select>
+  <div id="prev" style="margin-top:12px"></div>
+  <label>O que foi feito? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Olhal de cilindro gasto, enchido com soldadura e maquinado à medida original.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:200px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#lay").value = draft.ad;
+  $("#lay").onchange = (e) => { draft.ad = e.target.value; previewAD(); };
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#slotA").onclick = () => $("#fA").click();
+  $("#slotD").onclick = () => $("#fD").click();
+  const carregar = async (k, f) => {
+    if (!f) return;
+    const img = await loadImg(URL.createObjectURL(f));
+    draft[k] = { img, prev: img.src, url: null }; renderAD();
+    try { const c = await prepararFotoImg(img, "cortar"); draft[k].url = await upload(c); renderAD(); }
+    catch (e) { toast("Erro a carregar: " + e.message, 1); }
+  };
+  $("#fA").onchange = (e) => carregar("antes", e.target.files[0]);
+  $("#fD").onchange = (e) => carregar("depois", e.target.files[0]);
+  app.querySelectorAll("[data-ia]").forEach((b) => (b.onclick = async () => {
+    const k = b.dataset.ia, u = await editarFotoIA(draft[k].url);
+    if (u) { draft[k] = { img: await loadImg(u), prev: u, url: u }; renderAD(); }
+  }));
+  $("#ia").onclick = async () => {
+    if (!draft.antes?.url || !draft.depois?.url) return toast("Junta as duas fotos primeiro.", 1);
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      const r = await fn("redes-ia", { acao: "legenda", notas: "Publicação ANTES e DEPOIS (1.ª foto antes, 2.ª depois). " + draft.notas, imagens: [draft.antes.url, draft.depois.url], atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda;
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  previewAD();
+  ligarFinal(async () => {
+    if (!draft.antes || !draft.depois) throw new Error("Faltam as fotos de antes e depois.");
+    const b = busy("A montar as imagens…");
+    try { await fontes(); const urls = []; for (const c of montarAD()) urls.push(await upload(c)); b.done(); return urls; }
+    catch (e) { b.done(); throw e; }
+  });
+}
+function previewAD() {
+  const box = $("#prev"); if (!box) return;
+  if (!draft.antes || !draft.depois) { box.innerHTML = ""; return; }
+  fontes().then(() => {
+    box.innerHTML = "";
+    montarAD().forEach((c) => { c.style.cssText = "width:100%;border-radius:12px;margin-bottom:8px;display:block"; box.appendChild(c); });
+  });
+}
+function cobrir(x, im, X, Y, W, H, fy = 0.5) {
+  const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
+  x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+  x.drawImage(im, X + (W - w) / 2, Y + (H - h) * fy, w, h); x.restore();
+}
+function etiqueta(x, txt, X, Y, cor, size = 34) {
+  x.font = `800 ${size}px Inter`; x.letterSpacing = "3px";
+  const w = x.measureText(txt).width + size * 1.1, h = size * 1.7;
+  x.fillStyle = cor; x.beginPath(); x.roundRect(X, Y, w, h, 10); x.fill();
+  x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(txt, X + size * 0.55, Y + h / 2 + 2);
+  x.letterSpacing = "0px"; x.textBaseline = "top";
+}
+function marca(x, W, H) {
+  if (LOGO.naturalWidth) { const s = 64; x.drawImage(LOGO, W - s - 32, H - s - 32, s, s * LOGO.naturalHeight / LOGO.naturalWidth); }
+}
+function montarAD() {
+  const A = draft.antes.img, D = draft.depois.img, out = [];
+  const nova = (w = 1080, h = 1350) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); x.textBaseline = "top"; x.fillStyle = "#12151a"; x.fillRect(0, 0, w, h); return [c, x]; };
+  if (draft.ad === "carrossel") {
+    for (const [im, t, cor] of [[A, "ANTES", "#3a3f48"], [D, "DEPOIS", "#c97a3d"]]) {
+      const [c, x] = nova(); cobrir(x, im, 0, 0, 1080, 1350); etiqueta(x, t, 40, 40, cor, 40); marca(x, 1080, 1350);
+      x.fillStyle = "#c97a3d"; x.fillRect(0, 1340, 1080, 10); out.push(c);
+    }
+  } else if (draft.ad === "lado") {
+    const [c, x] = nova(); const g = 8, w = (1080 - g) / 2;
+    cobrir(x, A, 0, 0, w, 1350); cobrir(x, D, w + g, 0, w, 1350);
+    x.fillStyle = "#c97a3d"; x.fillRect(w, 0, g, 1350);
+    etiqueta(x, "ANTES", 28, 28, "#3a3f48"); etiqueta(x, "DEPOIS", w + g + 28, 28, "#c97a3d"); marca(x, 1080, 1350); out.push(c);
+  } else {
+    const [c, x] = nova(); const g = 8, h = (1350 - g) / 2;
+    cobrir(x, A, 0, 0, 1080, h); cobrir(x, D, 0, h + g, 1080, h);
+    x.fillStyle = "#c97a3d"; x.fillRect(0, h, 1080, g);
+    etiqueta(x, "ANTES", 32, 32, "#3a3f48"); etiqueta(x, "DEPOIS", 32, h + g + 32, "#c97a3d"); marca(x, 1080, 1350); out.push(c);
+  }
+  return out;
+}
+async function prepararFotoImg(im, corte) {
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"); x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+  const k = corte === "fundo" ? Math.min(W / im.width, H / im.height) : Math.max(W / im.width, H / im.height);
+  x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  return c;
+}
+
+/* ---------- Gravação de vídeo no telemóvel ---------- */
+function formatoVideo() {
+  for (const t of ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return null;
+}
+async function gravar(canvas, durSeg, desenhar, audioTrack, aoProgresso) {
+  const mime = formatoVideo(); if (!mime) throw new Error("Este telemóvel não consegue gravar vídeo na app.");
+  const stream = canvas.captureStream(30);
+  let ac = null;
+  if (audioTrack) stream.addTrack(audioTrack);
+  else { // faixa de áudio silenciosa: o Instagram aceita melhor vídeos com áudio
+    ac = new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination();
+    g.gain.value = 0; o.connect(g).connect(d); o.start(); stream.addTrack(d.stream.getAudioTracks()[0]);
+  }
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
+  const parts = []; rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  const fim = new Promise((r) => (rec.onstop = r));
+  rec.start(500);
+  const t0 = performance.now();
+  await new Promise((ok) => {
+    const passo = () => {
+      const t = (performance.now() - t0) / 1000;
+      if (t >= durSeg) return ok();
+      desenhar(t); aoProgresso && aoProgresso(t / durSeg);
+      requestAnimationFrame(passo);
+    };
+    passo();
+  });
+  rec.stop(); await fim; ac && ac.close();
+  return new Blob(parts, { type: mime.split(";")[0] });
+}
+async function uploadBlob(blob, ext) {
+  if (blob.size > 50 * 1024 * 1024) throw new Error("O vídeo tem mais de 50 MB. Corta-o mais curto.");
+  const d = new Date(), path = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await sb.storage.from("redes").upload(path, blob, { contentType: blob.type || "video/mp4" });
+  if (error) throw error;
+  return sb.storage.from("redes").getPublicUrl(path).data.publicUrl;
+}
+function extDe(blob) { return /webm/.test(blob.type) ? "webm" : /quicktime/.test(blob.type) ? "mov" : "mp4"; }
+function cartaoFinal(x, W, H, a) {
+  x.globalAlpha = a; x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+  if (LOGO.naturalWidth) { const s = W * 0.28; x.drawImage(LOGO, (W - s) / 2, H * 0.3, s, s * LOGO.naturalHeight / LOGO.naturalWidth); }
+  x.textAlign = "center"; x.textBaseline = "top";
+  x.font = `800 ${W * 0.1}px Inter`; x.fillStyle = "#c97a3d"; x.fillText("victum.pt", W / 2, H * 0.55);
+  x.font = `italic 400 ${W * 0.042}px Inter`; x.fillStyle = "#c9d0d6"; x.fillText("O seu problema, o nosso propósito.", W / 2, H * 0.55 + W * 0.15);
+  x.font = `600 ${W * 0.035}px Inter`; x.fillStyle = "#9aa3ad"; x.fillText("Metalomecânica · Vila Verde, Braga", W / 2, H * 0.55 + W * 0.24);
+  x.textAlign = "left"; x.globalAlpha = 1; x.fillStyle = "#c97a3d"; x.fillRect(0, H - 8, W, 8);
+}
+function textoReel(x, W, H, txt, a = 1) {
+  if (!txt) return;
+  x.globalAlpha = a;
+  const g = x.createLinearGradient(0, H * 0.55, 0, H); g.addColorStop(0, "rgba(18,21,26,0)"); g.addColorStop(1, "rgba(18,21,26,.92)");
+  x.fillStyle = g; x.fillRect(0, H * 0.55, W, H * 0.45);
+  const M = W * 0.07, size = W * 0.075; x.font = `800 ${size}px Inter`; x.textBaseline = "top";
+  const L = linhas(x, txt, W - 2 * M), y0 = H * 0.8 - L.length * size * 1.15;
+  x.fillStyle = "#c97a3d"; x.fillRect(M, y0 - size * 0.5, size * 1.2, size * 0.12);
+  x.fillStyle = "#fff"; L.forEach((l, i) => x.fillText(l, M, y0 + i * size * 1.15));
+  x.globalAlpha = 1;
+}
+function logoTopo(x, W) {
+  if (!LOGO.naturalWidth) return;
+  const s = W * 0.075; x.globalAlpha = 0.95; x.drawImage(LOGO, W * 0.06, W * 0.07, s, s * LOGO.naturalHeight / LOGO.naturalWidth);
+  x.font = `700 ${W * 0.03}px Inter`; x.fillStyle = "#fff"; x.letterSpacing = "4px"; x.textBaseline = "middle";
+  x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 8; x.fillText("VICTUM", W * 0.06 + s + 16, W * 0.07 + s / 2);
+  x.shadowBlur = 0; x.letterSpacing = "0px"; x.textBaseline = "top"; x.globalAlpha = 1;
+}
+
+/* ---------- Vídeo / Reel ---------- */
+function renderVideo() {
+  const v = draft.v;
+  shell(`<h2>Vídeo / Reel</h2>
+  ${v ? `<video id="vid" src="${esc(v.src)}" ${v.file ? "" : 'crossorigin="anonymous"'} controls playsinline style="width:100%;max-height:55vh;border-radius:12px;background:#000"></video>
+    <button class="btn ghost" id="trocar">Escolher outro vídeo</button>
+    <h3>Edição</h3>
+    <div class="row"><div><label>Começa aos (s)</label><input id="ini" type="number" step="0.5" min="0" value="${v.ini}"></div>
+      <div><label>Acaba aos (s)</label><input id="fim" type="number" step="0.5" min="0" value="${v.fim}"></div></div>
+    <p class="hint">Duração do vídeo: ${v.dur.toFixed(1)} s. Para Reels, o ideal é entre 7 e 60 s.</p>
+    <label>Texto por cima (opcional)</label><input id="vtx" value="${esc(v.texto)}" placeholder="Ex.: Talhe de engrenagem na mortisadora">
+    <label>Enquadramento</label><select id="enq"><option value="preencher">Encher o ecrã vertical (corta os lados)</option><option value="inteiro">Vídeo inteiro com fundo Victum</option></select>
+    <div class="chk" style="margin-top:12px"><label><input type="checkbox" id="vlogo" ${v.logo ? "checked" : ""}>Logótipo</label><label><input type="checkbox" id="vfinal" ${v.final ? "checked" : ""}>Final victum.pt</label></div>
+    <p class="hint">Se não mexeres em nada, o vídeo vai tal como está. Com edição, a app grava um vídeo novo vertical (demora o mesmo tempo que o vídeo).</p>`
+    : `<div class="add" id="pick" style="aspect-ratio:16/10"><b>+</b>Escolher ou gravar vídeo</div>`}
+  <input type="file" id="vf" accept="video/*" hidden>
+  <label>O que mostra o vídeo? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Maquinação de um veio no torno, acabamento final.">${esc(draft.notas)}</textarea>
+  <button class="btn" id="ia">✨ Escrever legenda com IA</button>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  const abrir = () => $("#vf").click();
+  if ($("#pick")) $("#pick").onclick = abrir;
+  if ($("#trocar")) $("#trocar").onclick = abrir;
+  $("#vf").onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const src = URL.createObjectURL(f), t = document.createElement("video");
+    t.preload = "metadata"; t.src = src;
+    t.onloadedmetadata = () => { const d = t.duration || 0; draft.v = { src, file: f, dur: d, ini: 0, fim: +d.toFixed(1), texto: "", logo: true, final: true, enq: "preencher" }; renderVideo(); };
+  };
+  if (v) {
+    $("#vid").onloadedmetadata = (e) => { if (!v.dur) { v.dur = e.target.duration; v.fim = +v.dur.toFixed(1); renderVideo(); } };
+    $("#enq").value = v.enq;
+    $("#ini").oninput = (e) => (v.ini = Math.max(0, +e.target.value || 0));
+    $("#fim").oninput = (e) => (v.fim = +e.target.value || v.dur);
+    $("#vtx").oninput = (e) => (v.texto = e.target.value);
+    $("#enq").onchange = (e) => (v.enq = e.target.value);
+    $("#vlogo").onchange = (e) => (v.logo = e.target.checked);
+    $("#vfinal").onchange = (e) => (v.final = e.target.checked);
+  }
+  $("#ia").onclick = async () => {
+    const b = busy("A IA está a escrever a legenda…");
+    try {
+      let imgs = [];
+      if (v) { const c = await fotograma(v, (v.ini + v.fim) / 2); imgs = [await upload(c)]; }
+      const r = await fn("redes-ia", { acao: "legenda", notas: "Publicação de VÍDEO (a imagem é um fotograma). " + draft.notas, imagens: imgs, atual: draft.legenda || undefined });
+      draft.legenda = r.legenda; $("#leg").value = r.legenda;
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  ligarFinal(async () => {
+    if (!v) throw new Error("Escolhe primeiro o vídeo.");
+    const editado = v.ini > 0.05 || v.fim < v.dur - 0.05 || v.texto || v.logo || v.final || v.enq !== "preencher";
+    const b = busy("A preparar o vídeo…");
+    try {
+      const capa = await upload(await fotograma(v, Math.min(v.ini + 1, v.fim)));
+      let url;
+      if (!editado) {
+        if (v.file) { b.set("A enviar o vídeo…"); url = await uploadBlob(v.file, extDe(v.file)); } else url = v.src;
+      } else {
+        await fontes();
+        const blob = await editarVideo(v, (p) => b.set(`A gravar o vídeo editado… ${Math.round(p * 100)}%`));
+        b.set("A enviar o vídeo…"); url = await uploadBlob(blob, extDe(blob));
+      }
+      b.done(); return { imagens: [capa], video: url };
+    } catch (e) { b.done(); throw e; }
+  });
+}
+async function fotograma(v, t) {
+  const el = document.createElement("video"); if (!v.file) el.crossOrigin = "anonymous";
+  el.src = v.src; el.muted = true; el.playsInline = true;
+  await new Promise((r) => (el.onloadeddata = r)); el.currentTime = t; await new Promise((r) => (el.onseeked = r));
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d"); x.fillStyle = "#12151a"; x.fillRect(0, 0, 1080, 1350); const k = Math.max(1080 / el.videoWidth, 1350 / el.videoHeight);
+  x.drawImage(el, (1080 - el.videoWidth * k) / 2, (1350 - el.videoHeight * k) / 2, el.videoWidth * k, el.videoHeight * k);
+  return c;
+}
+async function editarVideo(v, prog) {
+  const W = 720, H = 1280, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const el = document.createElement("video"); if (!v.file) el.crossOrigin = "anonymous";
+  el.src = v.src; el.playsInline = true;
+  await new Promise((r) => (el.onloadeddata = r));
+  el.currentTime = v.ini; await new Promise((r) => (el.onseeked = r));
+  let audio = null;
+  try { const ac = new AudioContext(), s = ac.createMediaElementSource(el), d = ac.createMediaStreamDestination(); s.connect(d); audio = d.stream.getAudioTracks()[0]; } catch (_) {}
+  const durV = Math.max(0.5, v.fim - v.ini), durF = v.final ? 2.2 : 0;
+  await el.play();
+  const blob = await gravar(c, durV + durF, (t) => {
+    x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+    if (t < durV) {
+      const vw = el.videoWidth, vh = el.videoHeight;
+      const k = v.enq === "inteiro" ? Math.min(W / vw, H / vh) : Math.max(W / vw, H / vh);
+      x.drawImage(el, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k);
+      if (v.logo) logoTopo(x, W);
+      textoReel(x, W, H, v.texto);
+      x.fillStyle = "#c97a3d"; x.fillRect(0, H - 6, W * (t / durV), 6);
+    } else {
+      if (!el.paused) el.pause();
+      cartaoFinal(x, W, H, Math.min(1, (t - durV) / 0.4));
+    }
+  }, audio, prog);
+  el.pause();
+  return blob;
+}
+
+/* ---------- Reel automático com fotos ---------- */
+function renderReel() {
+  shell(`<h2>Reel automático com fotos</h2>
+  <label>Fotos (3 a 8, pela ordem da história)</label>
+  <div class="thumbs" id="th"></div><input type="file" id="file" accept="image/*" multiple hidden>
+  <label>O que é este trabalho? (notas para a IA)</label>
+  <textarea id="notas" placeholder="Ex.: Reparação de cilindro hidráulico de giratória: desmontagem, haste retificada, vedantes novos, ensaio.">${esc(draft.notas)}</textarea>
+  <button class="btn cu" id="ia">✨ IA: escrever textos e legenda</button>
+  <div id="txts"></div>
+  <button class="btn" id="ver">▶︎ Pré-visualizar Reel</button>
+  <canvas id="pv" width="360" height="640" style="display:none;width:60%;margin:12px auto 0;border-radius:12px"></canvas>
+  <label>Legenda</label><textarea id="leg" style="min-height:180px">${esc(draft.legenda)}</textarea>
+  ${blocoFinal()}`);
+  $("#notas").oninput = (e) => (draft.notas = e.target.value);
+  $("#leg").oninput = (e) => (draft.legenda = e.target.value);
+  $("#file").onchange = (e) => { addFotosReel([...e.target.files]); e.target.value = ""; };
+  drawThumbsReel(); drawTextos();
+  $("#ia").onclick = async () => {
+    if (draft.imgs.length < 2) return toast("Junta pelo menos 3 fotos.", 1);
+    if (draft.imgs.some((i) => !i.url)) return toast("Espera que as fotos acabem de carregar.", 1);
+    const b = busy("A IA está a escrever os textos…");
+    try {
+      const r = await fn("redes-ia", { acao: "reel_textos", notas: draft.notas, imagens: draft.imgs.map((i) => i.url) });
+      draft.textos = draft.imgs.map((_, i) => (r.textos || [])[i] || ""); draft.legenda = r.legenda || draft.legenda;
+      $("#leg").value = draft.legenda; drawTextos();
+    } catch (e) { toast(e.message, 1); }
+    b.done();
+  };
+  $("#ver").onclick = async () => {
+    if (draft.imgs.length < 2) return toast("Junta as fotos primeiro.", 1);
+    await fontes(); const c = $("#pv"); c.style.display = "block";
+    const dur = duracaoReel(), t0 = performance.now(), x = c.getContext("2d");
+    const passo = () => { const t = (performance.now() - t0) / 1000; if (t > dur || !document.body.contains(c)) return; x.setTransform(0.5, 0, 0, 0.5, 0, 0); frameReel(x, 720, 1280, t); requestAnimationFrame(passo); };
+    passo();
+  };
+  ligarFinal(async () => {
+    if (draft.imgs.length < 2) throw new Error("O Reel precisa de pelo menos 2 fotos.");
+    const b = busy("A montar o Reel…");
+    try {
+      await fontes();
+      const c = document.createElement("canvas"); c.width = 720; c.height = 1280; const x = c.getContext("2d");
+      const blob = await gravar(c, duracaoReel(), (t) => frameReel(x, 720, 1280, t), null, (p) => b.set(`A montar o Reel… ${Math.round(p * 100)}%`));
+      b.set("A enviar o Reel…");
+      const url = await uploadBlob(blob, extDe(blob));
+      b.done(); return { imagens: [draft.imgs[0].url], video: url };
+    } catch (e) { b.done(); throw e; }
+  });
+}
+const SEG = 2.6, FADE = 0.4, FIM = 2.4;
+function duracaoReel() { return draft.imgs.length * SEG + FIM; }
+function frameReel(x, W, H, t) {
+  x.fillStyle = "#12151a"; x.fillRect(0, 0, W, H);
+  const n = draft.imgs.length, i = Math.min(n - 1, Math.floor(t / SEG));
+  const desenhaFoto = (k, a) => {
+    const im = draft.imgs[k].img; if (!im) return;
+    const tl = t - k * SEG, z = 1 + 0.1 * Math.min(1, Math.max(0, tl / (SEG + FADE)));
+    const s = Math.max(W / im.width, H / im.height) * z, w = im.width * s, h = im.height * s;
+    const dx = (k % 2 ? -1 : 1) * 20 * (tl / SEG);
+    x.globalAlpha = a; x.drawImage(im, (W - w) / 2 + dx, (H - h) / 2, w, h); x.globalAlpha = 1;
+  };
+  if (t < n * SEG) {
+    desenhaFoto(i, 1);
+    const tl = t - i * SEG;
+    if (i < n - 1 && tl > SEG - FADE) desenhaFoto(i + 1, (tl - (SEG - FADE)) / FADE);
+    logoTopo(x, W);
+    const a = Math.min(1, tl / 0.35);
+    textoReel(x, W, H, draft.textos[i], a);
+    x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(0, H - 6, W, 6);
+    x.fillStyle = "#c97a3d"; x.fillRect(0, H - 6, W * (t / (n * SEG)), 6);
+  } else {
+    desenhaFoto(n - 1, 1);
+    cartaoFinal(x, W, H, Math.min(1, (t - n * SEG) / 0.5));
+  }
+}
+function drawThumbsReel() {
+  const th = $("#th"); if (!th) return;
+  th.innerHTML = draft.imgs.map((im, i) => `<div class="th"><img src="${im.prev}"><span class="n">${i + 1}</span>${im.url ? "" : `<div class="ld">a carregar…</div>`}
+    <div class="ctl"><button data-a="l" data-i="${i}">‹</button><button data-a="x" data-i="${i}">✕</button><button data-a="r" data-i="${i}">›</button></div></div>`).join("") +
+    (draft.imgs.length < 8 ? `<div class="add" id="addf"><b>+</b>Juntar fotos</div>` : "");
+  const a = $("#addf"); if (a) a.onclick = () => $("#file").click();
+  th.querySelectorAll(".ctl button").forEach((b) => (b.onclick = () => {
+    const i = +b.dataset.i, L = draft.imgs, T = draft.textos;
+    const troca = (j) => { [L[i], L[j]] = [L[j], L[i]]; [T[i], T[j]] = [T[j], T[i]]; };
+    if (b.dataset.a === "x") { L.splice(i, 1); T.splice(i, 1); }
+    if (b.dataset.a === "l" && i > 0) troca(i - 1);
+    if (b.dataset.a === "r" && i < L.length - 1) troca(i + 1);
+    drawThumbsReel(); drawTextos();
+  }));
+}
+function drawTextos() {
+  const box = $("#txts"); if (!box) return;
+  if (!draft.imgs.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<label>Texto em cada foto</label>` + draft.imgs.map((_, i) => `<input data-t="${i}" value="${esc(draft.textos[i] || "")}" placeholder="Foto ${i + 1}" style="margin-bottom:8px">`).join("");
+  box.querySelectorAll("[data-t]").forEach((el) => (el.oninput = () => (draft.textos[+el.dataset.t] = el.value)));
+}
+async function addFotosReel(files) {
+  for (const f of files.slice(0, 8 - draft.imgs.length)) {
+    const img = await loadImg(URL.createObjectURL(f));
+    const item = { prev: img.src, url: null, img };
+    draft.imgs.push(item); draft.textos.push(""); drawThumbsReel(); drawTextos();
+    try { const c = await prepararFotoImg(img, "cortar"); item.url = await upload(c); } catch (e) { toast("Erro: " + e.message, 1); }
+    drawThumbsReel();
+  }
+}
+
 /* ---------- Definições ---------- */
 async function renderDefinicoes() {
   shell(`<div class="spin" style="margin:40px auto"></div>`);
@@ -511,7 +1011,8 @@ async function renderDefinicoes() {
   <div class="card">
     <div class="stat"><span>Facebook</span>${st.pagina ? `<span class="ok">✓ ${esc(st.pagina)}</span>` : `<span class="no">Por ligar</span>`}</div>
     <div class="stat"><span>Instagram</span>${st.instagram ? `<span class="ok">✓ @${esc(st.instagram)}</span>` : `<span class="no">Por ligar</span>`}</div>
-    <div class="stat"><span>IA (Claude)</span>${st.claude ? `<span class="ok">✓ Ativa</span>` : `<span class="no">Por ligar</span>`}</div>
+    <div class="stat"><span>IA textos (Claude)</span>${st.claude ? `<span class="ok">✓ Ativa</span>` : `<span class="no">Por ligar</span>`}</div>
+    <div class="stat"><span>IA imagens e vídeo (Google)</span>${st.gemini ? `<span class="ok">✓ Ativa</span>` : `<span class="no">Por ligar</span>`}</div>
     ${st.meta_erro ? `<p class="hint" style="color:var(--err)">${esc(st.meta_erro)}</p>` : ""}
   </div>
   <h3>Ligar Facebook e Instagram</h3>
@@ -530,6 +1031,10 @@ async function renderDefinicoes() {
   <p class="hint">Cria uma chave em <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> (Settings → API Keys) e carrega alguns euros de crédito. Cada legenda custa cerca de 1 cêntimo.</p>
   <label>Chave</label><input id="ak" type="password" placeholder="sk-ant-…">
   <button class="btn cu" id="claude">Guardar chave</button>
+  <h3>IA para imagens e vídeos (Google)</h3>
+  <p class="hint">Cria uma chave em <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> e ativa a faturação no projeto (pagas só o que usares: ~4 cêntimos por imagem, ~1 € por vídeo animado).</p>
+  <label>Chave</label><input id="gk" type="password" placeholder="AIza…">
+  <button class="btn cu" id="gemini">Guardar chave</button>
   <h3>Conta</h3><p class="hint">Sessão: ${esc(u?.user?.email)}</p>
   <button class="btn" id="install" style="display:${window._bip ? "flex" : "none"}">Instalar no telemóvel</button>
   <button class="btn ghost" id="out">Sair</button>`);
@@ -542,6 +1047,9 @@ async function renderDefinicoes() {
   };
   $("#claude").onclick = async () => {
     try { await fn("redes-config", { acao: "claude", chave: $("#ak").value }); toast("Chave guardada."); renderDefinicoes(); } catch (e) { toast(e.message, 1); }
+  };
+  $("#gemini").onclick = async () => {
+    try { await fn("redes-config", { acao: "gemini", chave: $("#gk").value }); toast("Chave guardada."); renderDefinicoes(); } catch (e) { toast(e.message, 1); }
   };
   $("#install").onclick = () => window._bip && window._bip.prompt();
   $("#out").onclick = async () => { await sb.auth.signOut(); renderLogin(); };

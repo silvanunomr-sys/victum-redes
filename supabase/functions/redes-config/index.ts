@@ -1,4 +1,4 @@
-// Definições da app de redes sociais da Victum: ligação ao Facebook/Instagram e chave do Claude.
+// Definições da app de redes sociais da Victum: ligação ao Facebook/Instagram e chaves de IA.
 // As chaves ficam só no servidor; a app só vê se estão definidas.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
   const c = await cfg();
   try {
     if (b.acao === "estado") {
-      const out: Record<string, unknown> = { claude: !!c.anthropic_key, meta: !!c.meta_page_token };
+      const out: Record<string, unknown> = { claude: !!c.anthropic_key, gemini: !!c.gemini_key, meta: !!c.meta_page_token };
       if (c.meta_page_token) {
         try {
           const p = await g(`${c.fb_page_id}?fields=name&access_token=${c.meta_page_token}`);
@@ -54,6 +54,14 @@ Deno.serve(async (req) => {
       const k = String(b.chave ?? "").trim();
       if (!k.startsWith("sk-ant-")) return json({ erro: "A chave do Claude começa por sk-ant-" }, 400);
       await set("anthropic_key", k);
+      return json({ ok: true });
+    }
+    if (b.acao === "gemini") {
+      const k = String(b.chave ?? "").trim();
+      const t = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=5&key=${k}`);
+      if (!t.ok) return json({ erro: "O Google não aceitou esta chave." }, 400);
+      await set("gemini_key", k);
+      await set("gemini_modelos", "");
       return json({ ok: true });
     }
     if (b.acao === "meta") {

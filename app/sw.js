@@ -1,5 +1,5 @@
 // Cache simples para a app abrir depressa; tenta sempre a rede primeiro.
-const C = "victum-redes-v1";
+const C = "victum-redes-v2";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(C).then((c) => c.addAll(["/", "/index.html", "/logo.png", "/icon-192.png"])));
   self.skipWaiting();

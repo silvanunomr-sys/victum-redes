@@ -46,6 +46,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function publicarFacebook(p: any, c: Record<string, string>) {
   const page = c.fb_page_id, tok = c.meta_page_token;
+  if (p.video) {
+    const j = await gpost(`${page}/videos`, { file_url: p.video, description: p.legenda }, tok);
+    return j.id;
+  }
   if (!p.imagens.length) return (await gpost(`${page}/feed`, { message: p.legenda }, tok)).id;
   if (p.imagens.length === 1) {
     const j = await gpost(`${page}/photos`, { url: p.imagens[0], message: p.legenda, published: "true" }, tok);
@@ -73,8 +77,31 @@ async function esperarContentor(id: string, tok: string) {
   throw new Error("Instagram demorou demasiado a processar as imagens");
 }
 
+async function estadoContentor(id: string, tok: string) {
+  const s = await gget(`${id}?fields=status_code,status`, tok);
+  if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`Instagram recusou o vídeo (${s.status ?? s.status_code})`);
+  return s.status_code === "FINISHED";
+}
+
+// Vídeos (Reels): o Instagram pode demorar minutos a processar; se não acabar agora,
+// guarda o contentor e o cron volta a tentar daqui a 5 minutos.
+async function publicarReel(p: any, c: Record<string, string>) {
+  const ig = c.ig_user_id, tok = c.meta_page_token;
+  let cont = p.ig_container;
+  if (!cont) {
+    cont = (await gpost(`${ig}/media`, { media_type: "REELS", video_url: p.video, caption: p.legenda, share_to_feed: "true" }, tok)).id;
+    await db.from("redes_posts").update({ ig_container: cont }).eq("id", p.id);
+  }
+  for (let i = 0; i < 10; i++) {
+    if (await estadoContentor(cont, tok)) return (await gpost(`${ig}/media_publish`, { creation_id: cont }, tok)).id;
+    await sleep(5000);
+  }
+  return null; // ainda a processar
+}
+
 async function publicarInstagram(p: any, c: Record<string, string>) {
   const ig = c.ig_user_id, tok = c.meta_page_token;
+  if (p.video) return await publicarReel(p, c);
   if (!p.imagens.length) throw new Error("O Instagram precisa de pelo menos uma imagem");
   let creation: string;
   if (p.imagens.length === 1) {
@@ -98,14 +125,20 @@ async function publicar(p: any, c: Record<string, string>) {
   if (p.redes.includes("facebook") && !fb) {
     try { fb = await publicarFacebook(p, c); } catch (e) { erros.push("Facebook: " + (e as Error).message); }
   }
+  let pendente = false;
   if (p.redes.includes("instagram") && !ig) {
-    try { ig = await publicarInstagram(p, c); } catch (e) { erros.push("Instagram: " + (e as Error).message); }
+    try { ig = await publicarInstagram(p, c); if (!ig) pendente = true; } catch (e) { erros.push("Instagram: " + (e as Error).message); }
+  }
+  if (pendente && !erros.length) {
+    await db.from("redes_posts").update({ fb_post_id: fb }).eq("id", p.id);
+    return { id: p.id, estado: "a_publicar", erro: null, nota: "Instagram ainda a processar o vídeo" };
   }
   const upd = {
     fb_post_id: fb, ig_media_id: ig,
     estado: erros.length ? "erro" : "publicado",
     erro: erros.join(" | ") || null,
     publicado_em: erros.length ? null : new Date().toISOString(),
+    ...(erros.length ? { ig_container: null } : {}),
   };
   await db.from("redes_posts").update(upd).eq("id", p.id);
   return { id: p.id, ...upd };
@@ -125,7 +158,13 @@ Deno.serve(async (req) => {
   else q = q.eq("estado", "agendado").lte("agendado_para", new Date().toISOString());
   const { data: posts, error } = await q.select();
   if (error) return Response.json({ erro: error.message }, { status: 500, headers: cors });
+  let todos = posts ?? [];
+  if (viaCron) {
+    // vídeos à espera do Instagram
+    const { data: pend } = await db.from("redes_posts").select("*").eq("estado", "a_publicar").not("ig_container", "is", null);
+    todos = todos.concat((pend ?? []).filter((x) => !todos.some((t) => t.id === x.id)));
+  }
   const res = [];
-  for (const p of posts ?? []) res.push(await publicar(p, c));
+  for (const p of todos) res.push(await publicar(p, c));
   return Response.json({ publicados: res }, { headers: cors });
 });
